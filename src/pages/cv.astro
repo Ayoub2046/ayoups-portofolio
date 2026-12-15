@@ -13,8 +13,48 @@ const {
   achievements,
   skills,
   research_interests,
-  venture,
 } = portfolio;
+
+function clipWords(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > maxLen * 0.55 ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[,;:\-–—.]+$/, '').trim()}...`;
+}
+
+// Exclude published research entries that already appear under Academic Publication
+const softwareAndAiProjects = projects.filter((p) => !/published research/i.test(p.status));
+const featuredProjects = softwareAndAiProjects.filter((p) => p.featured);
+const topProjects = (featuredProjects.length > 0 ? featuredProjects : softwareAndAiProjects).slice(0, 4);
+
+const topExperiences = experiences.slice(0, 3);
+const topPublications = publications.slice(0, 1);
+const topAchievements = achievements.slice(0, 3);
+const pdfUrl = profile.cv_url || '/Ayuob_Adan_Abdi_CV.pdf';
+
+// Mutually exclusive bucketing so no skill category is ever duplicated or dropped
+const progWebSkills: string[] = [];
+const aiNlpSkills: string[] = [];
+const cloudDesignSkills: string[] = [];
+
+for (const s of skills) {
+  const cat = s.category.toLowerCase();
+  if (/program|front|back|web|software/.test(cat)) {
+    progWebSkills.push(...s.skills);
+  } else if (/\bai\b|\bml\b|\bnlp\b|machine|deep learning|speech|tool|data science|analytics/.test(cat)) {
+    aiNlpSkills.push(...s.skills);
+  } else {
+    cloudDesignSkills.push(...s.skills);
+  }
+}
+
+const skillGroupsCompact = [
+  { label: 'Programming & Web', items: [...new Set(progWebSkills)] },
+  { label: 'AI / ML, NLP & Data', items: [...new Set(aiNlpSkills)] },
+  { label: 'Databases, Cloud & Design', items: [...new Set(cloudDesignSkills)] },
+];
 ---
 
 <!doctype html>
@@ -22,24 +62,29 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{profile.full_name} — Curriculum Vitae</title>
+    <title>{profile.full_name} — 1-Page Curriculum Vitae</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <style>
-      * { box-sizing: border-box; }
-      body {
+      @page {
+        size: A4 portrait;
         margin: 0;
-        background: #eef0f4;
-        color: #130c2d;
-        font-family: "Inter", system-ui, sans-serif;
-        line-height: 1.55;
-        -webkit-font-smoothing: antialiased;
       }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #eef0f4;
+        color: #161326;
+        font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
       .toolbar {
         position: sticky;
         top: 0;
@@ -47,340 +92,442 @@ const {
         background: #130c2d;
         color: #eef0f4;
         padding: 12px 20px;
-        border-bottom: 1px solid rgba(96, 39, 255, 0.35);
+        border-bottom: 1px solid rgba(96, 39, 255, 0.4);
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
       }
+
+      .toolbar-title {
+        font-weight: 700;
+        font-size: 13.5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .one-page-badge {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #6027ff;
+        color: #eef0f4;
+      }
+
       .toolbar-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
       }
+
       .btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 8px 14px;
+        padding: 7px 14px;
         border-radius: 10px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         text-decoration: none;
         cursor: pointer;
         border: 1px solid transparent;
       }
-      .btn-primary {
-        background: #6027ff;
-        color: #eef0f4;
-      }
-      .btn-light {
-        background: #eef0f4;
-        color: #000000;
-      }
+
+      .btn-primary { background: #6027ff; color: #eef0f4; }
+      .btn-light { background: #eef0f4; color: #000000; }
       .btn-ghost {
         background: rgba(255, 255, 255, 0.08);
         border-color: rgba(255, 255, 255, 0.16);
         color: #eef0f4;
       }
-      .sheet {
-        max-width: 860px;
-        margin: 28px auto 48px;
-        background: #ffffff;
-        padding: 48px 54px;
-        border-radius: 16px;
-        box-shadow: 0 24px 60px -28px rgba(19, 12, 45, 0.25);
-        border: 1px solid rgba(19, 12, 45, 0.08);
-      }
-      .cv-header {
+
+      /* Strict A4 1-Page Canvas */
+      .page-wrap {
+        padding: 24px 12px 44px;
         display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 20px;
-        border-bottom: 3px solid #6027ff;
-        padding-bottom: 18px;
-        margin-bottom: 22px;
+        justify-content: center;
       }
-      .cv-header h1 {
-        font-family: "Sora", sans-serif;
-        margin: 0 0 4px;
-        font-size: 30px;
-        color: #000000;
-        letter-spacing: -0.03em;
+
+      .page {
+        width: 210mm;
+        min-height: 296mm;
+        max-height: 296mm;
+        background: #ffffff;
+        padding: 8.5mm 12.5mm 8.5mm 12.5mm;
+        position: relative;
+        overflow: hidden;
+        font-size: 8.25pt;
+        line-height: 1.31;
+        box-shadow: 0 24px 70px -24px rgba(19, 12, 45, 0.28);
+        border-radius: 6px;
       }
-      .headline {
-        color: #6027ff;
-        font-weight: 600;
-        font-size: 14px;
-        margin-bottom: 8px;
+
+      .top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2.6mm;
+        background: linear-gradient(90deg, #130c2d 0%, #6027ff 65%, #8b5cf6 100%);
       }
-      .contact-line {
-        font-size: 12.5px;
-        color: #4b4664;
+
+      header {
+        border-bottom: 1.2pt solid #130c2d;
+        padding-bottom: 5pt;
+        margin-bottom: 6pt;
       }
-      .contact-line a {
-        color: #130c2d;
-        text-decoration: none;
-      }
-      .avatar {
-        width: 78px;
-        height: 92px;
-        border-radius: 12px;
-        object-fit: cover;
-        object-position: top;
-        border: 2px solid #6027ff;
-        flex-shrink: 0;
-      }
-      section {
-        margin-top: 20px;
-      }
-      h2 {
-        font-family: "Sora", sans-serif;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        color: #6027ff;
-        border-bottom: 1px solid #e4e1f2;
-        padding-bottom: 5px;
-        margin: 0 0 12px;
-      }
-      .item {
-        margin-bottom: 12px;
-      }
-      .item-row {
+
+      .name-row {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        gap: 12px;
-        flex-wrap: wrap;
+        gap: 10pt;
       }
-      .item-title {
-        font-weight: 700;
-        color: #000000;
-        font-size: 14px;
+
+      h1 {
+        font-size: 18.5pt;
+        font-weight: 800;
+        letter-spacing: -0.35pt;
+        color: #0b071a;
+        line-height: 1.06;
+        text-transform: uppercase;
       }
-      .item-meta {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 11px;
-        color: #5b5675;
+
+      .loc-tag {
+        font-size: 7.9pt;
+        font-weight: 600;
+        color: #6027ff;
       }
-      .item-sub {
-        font-size: 12.5px;
-        color: #4a4563;
-        margin-top: 2px;
+
+      .role-line {
+        font-size: 8.9pt;
+        font-weight: 600;
+        color: #2f2852;
+        margin-top: 2pt;
       }
-      .item-desc {
-        font-size: 13px;
-        color: #211d38;
-        margin: 4px 0 0;
-      }
-      ul {
-        margin: 5px 0 0 18px;
-        padding: 0;
-      }
-      li {
-        font-size: 12.5px;
-        margin-bottom: 3px;
-      }
-      .skills-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-      .skill-row {
-        display: grid;
-        grid-template-columns: 180px 1fr;
-        gap: 12px;
-        font-size: 12.5px;
-        padding: 4px 0;
-        border-bottom: 1px solid #f1eff8;
-      }
-      .tags {
+
+      .contact-bar {
+        margin-top: 3pt;
+        font-size: 7.85pt;
+        color: #3f3a59;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 2pt 6pt;
+        align-items: center;
       }
-      .tag {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 11px;
-        padding: 3px 8px;
-        border-radius: 6px;
-        background: #eef0f4;
+
+      .contact-bar a {
         color: #130c2d;
+        text-decoration: none;
+        font-weight: 600;
       }
-      @media (max-width: 640px) {
-        .sheet { padding: 24px 20px; margin: 12px; }
-        .skill-row { grid-template-columns: 1fr; gap: 2px; }
+
+      .sep { color: #9e97bc; }
+
+      section { margin-bottom: 5.8pt; }
+      section:last-child { margin-bottom: 0; }
+
+      h2 {
+        font-size: 8.5pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8pt;
+        color: #6027ff;
+        border-bottom: 0.75pt solid #ddd8f2;
+        padding-bottom: 1.6pt;
+        margin-bottom: 4pt;
       }
+
+      .summary {
+        font-size: 8.15pt;
+        color: #221d3a;
+        line-height: 1.34;
+      }
+
+      .entry { margin-bottom: 4pt; }
+      .entry:last-child { margin-bottom: 0; }
+
+      .entry-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8pt;
+      }
+
+      .entry-title {
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #0b071a;
+      }
+
+      .entry-org { font-weight: 600; color: #3a325c; }
+
+      .entry-date {
+        font-size: 7.75pt;
+        font-weight: 600;
+        color: #5b547a;
+        white-space: nowrap;
+      }
+
+      .entry-sub {
+        font-size: 7.9pt;
+        color: #463f66;
+        margin-top: 1pt;
+      }
+
+      a.link {
+        color: #6027ff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .pill {
+        display: inline-block;
+        font-size: 6.6pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3pt;
+        color: #6027ff;
+        background: #f1ecff;
+        padding: 0.5pt 3.8pt;
+        border-radius: 3pt;
+        margin-left: 4pt;
+        vertical-align: 0.5pt;
+      }
+
+      ul { margin-top: 1.8pt; padding-left: 11pt; }
+      li {
+        font-size: 7.95pt;
+        color: #231e3b;
+        margin-bottom: 1.2pt;
+        line-height: 1.3;
+      }
+      li:last-child { margin-bottom: 0; }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1.02fr 0.98fr;
+        gap: 10pt;
+      }
+
+      .skills-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2pt;
+      }
+
+      .skill-row {
+        font-size: 7.9pt;
+        color: #231e3b;
+        line-height: 1.31;
+      }
+
+      .skill-row strong { color: #0b071a; }
+
       @media print {
         body { background: #ffffff; }
         .toolbar { display: none !important; }
-        .sheet {
-          margin: 0;
-          padding: 0;
-          border: none;
+        .page-wrap { padding: 0; }
+        .page {
           box-shadow: none;
-          max-width: 100%;
+          border-radius: 0;
+          width: 210mm;
+          height: 296mm;
         }
       }
     </style>
   </head>
   <body>
     <div class="toolbar">
-      <div style="font-family: Sora, sans-serif; font-weight: 700; font-size: 14px;">
-        {profile.full_name} — Live Auto-Updated CV
+      <div class="toolbar-title">
+        <span>{profile.full_name} — Executive CV</span>
+        <span class="one-page-badge">Strictly 1 Page</span>
       </div>
       <div class="toolbar-actions">
-        {
-          profile.cv_url && (
-            <a href={profile.cv_url} target="_blank" rel="noreferrer" class="btn btn-light">
-              Download Uploaded CV
-            </a>
-          )
-        }
-        <a href="/api/cv/download?format=doc" class="btn btn-primary">
-          Download Word Document (.doc)
-        </a>
-        <button type="button" onclick="window.print()" class="btn btn-ghost">
-          Save / Print PDF
-        </button>
+        <a href={pdfUrl} download class="btn btn-primary">Download 1-Page PDF</a>
+        <a href="/api/cv/download?format=doc" class="btn btn-light">Download 1-Page Word (.doc)</a>
+        <button type="button" onclick="window.print()" class="btn btn-ghost">Print 1-Page PDF</button>
         <a href="/" class="btn btn-ghost">← Back to Portfolio</a>
       </div>
     </div>
 
-    <main class="sheet">
-      <header class="cv-header">
-        <div>
-          <h1>{profile.full_name}</h1>
-          <div class="headline">{profile.headline}</div>
-          <div class="contact-line">
-            {profile.current_location} · Born {profile.birth_place} ({profile.birth_year}) ·{' '}
-            {profile.primary_language} (Native), English ({profile.english_proficiency})<br />
+    <div class="page-wrap">
+      <main class="page">
+        <div class="top-bar"></div>
+
+        <header>
+          <div class="name-row">
+            <h1>{profile.full_name}</h1>
+            <span class="loc-tag">
+              {profile.current_location} &middot; {profile.primary_language} (Native), English ({profile.english_proficiency})
+            </span>
+          </div>
+          <div class="role-line">{profile.headline}</div>
+          <div class="contact-bar">
             <a href={`mailto:${profile.personal_email}`}>{profile.personal_email}</a>
-            {' · '}
-            <a href={`mailto:${profile.company_email}`}>{profile.company_email}</a>
-            {profile.github_url && <> · <a href={profile.github_url}>{profile.github_url.replace(/^https?:\/\//, '')}</a></>}
-            {profile.huggingface_url && <> · <a href={profile.huggingface_url}>{profile.huggingface_url.replace(/^https?:\/\//, '')}</a></>}
-            {profile.company_url && <> · <a href={profile.company_url}>{profile.company_url.replace(/^https?:\/\//, '')}</a></>}
-          </div>
-        </div>
-        {profile.avatar_url && <img src={profile.avatar_url} alt={profile.full_name} class="avatar" />}
-      </header>
-
-      <section>
-        <h2>Professional Profile</h2>
-        <p class="item-desc">{profile.short_bio}</p>
-        <p class="item-desc"><strong>Career Vision:</strong> {profile.career_vision}</p>
-      </section>
-
-      <section>
-        <h2>Education</h2>
-        {education.map((e) => (
-          <div class="item">
-            <div class="item-row">
-              <span class="item-title">{e.institution}</span>
-              <span class="item-meta">{e.period}</span>
-            </div>
-            <div class="item-sub">
-              {e.degree}{e.faculty ? ` — ${e.faculty}` : ''} ({e.location})
-            </div>
-            {e.coursework.length > 0 && (
-              <p class="item-desc"><strong>Coursework:</strong> {e.coursework.join(', ')}</p>
+            {profile.github_url && (
+              <>
+                <span class="sep">|</span>
+                <a href={profile.github_url}>{profile.github_url.replace(/^https?:\/\//, '')}</a>
+              </>
+            )}
+            {profile.huggingface_url && (
+              <>
+                <span class="sep">|</span>
+                <a href={profile.huggingface_url}>{profile.huggingface_url.replace(/^https?:\/\//, '')}</a>
+              </>
+            )}
+            {profile.company_url && (
+              <>
+                <span class="sep">|</span>
+                <a href={profile.company_url}>{profile.company_url.replace(/^https?:\/\//, '')}</a>
+              </>
+            )}
+            {profile.company_email && (
+              <>
+                <span class="sep">|</span>
+                <a href={`mailto:${profile.company_email}`}>{profile.company_email}</a>
+              </>
             )}
           </div>
-        ))}
-      </section>
+        </header>
 
-      <section>
-        <h2>Experience &amp; Leadership</h2>
-        {experiences.map((ex) => (
-          <div class="item">
-            <div class="item-row">
-              <span class="item-title">{ex.role} — {ex.organization}</span>
-              <span class="item-meta">{ex.period} · {ex.location}</span>
+        <section>
+          <h2>Profile Summary</h2>
+          <p class="summary">{profile.short_bio}</p>
+        </section>
+
+        <section>
+          <h2>Education</h2>
+          {education.slice(0, 2).map((edu) => (
+            <div class="entry">
+              <div class="entry-top">
+                <span class="entry-title">
+                  {edu.institution} &mdash; <span class="entry-org">{edu.degree}</span>
+                </span>
+                <span class="entry-date">{edu.period}</span>
+              </div>
+              {(edu.faculty || edu.coursework.length > 0) && (
+                <div class="entry-sub">
+                  {edu.faculty}
+                  {edu.faculty && edu.coursework.length > 0 ? ' · ' : ''}
+                  {edu.coursework.length > 0 && (
+                    <>
+                      <strong>Coursework:</strong> {edu.coursework.join(', ')}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
-            <p class="item-desc">{ex.description}</p>
-            {ex.highlights.length > 0 && (
+          ))}
+        </section>
+
+        <section>
+          <h2>Experience &amp; Leadership</h2>
+          {topExperiences.map((exp, idx) => (
+            <div class="entry">
+              <div class="entry-top">
+                <span class="entry-title">
+                  {exp.role} &mdash; <span class="entry-org">{exp.organization}</span>
+                  {exp.website_url && (
+                    <>
+                      {' '}(<a class="link" href={exp.website_url}>{exp.website_url.replace(/^https?:\/\//, '')}</a>)
+                    </>
+                  )}
+                </span>
+                <span class="entry-date">{exp.period} &middot; {exp.location}</span>
+              </div>
               <ul>
-                {ex.highlights.map((h) => <li>{h}</li>)}
+                <li>{clipWords(exp.description, 220)}</li>
+                {idx === 0 && exp.highlights.slice(0, 1).map((h) => <li>{clipWords(h, 180)}</li>)}
               </ul>
-            )}
-          </div>
-        ))}
-      </section>
-
-      <section>
-        <h2>Selected AI, Research &amp; Software Projects ({projects.length})</h2>
-        {projects.map((p) => (
-          <div class="item">
-            <div class="item-row">
-              <span class="item-title">{p.title}</span>
-              <span class="item-meta">{p.status} · {p.category}</span>
             </div>
-            <p class="item-desc">{p.summary}</p>
-            {p.technologies.length > 0 && (
-              <p class="item-sub"><strong>Stack:</strong> {p.technologies.join(', ')}</p>
-            )}
-          </div>
-        ))}
-      </section>
-
-      <section>
-        <h2>Academic Publications</h2>
-        {publications.map((pub) => (
-          <div class="item">
-            <div class="item-row">
-              <span class="item-title">{pub.title}</span>
-              <span class="item-meta">{pub.status} · {pub.published_date}</span>
-            </div>
-            <div class="item-sub">
-              {pub.venue} — Authors: {pub.authors}{pub.doi ? ` · DOI: ${pub.doi}` : ''}
-            </div>
-            <p class="item-desc">{pub.abstract}</p>
-          </div>
-        ))}
-      </section>
-
-      <section>
-        <h2>Achievements, Conferences &amp; Programs</h2>
-        <ul>
-          {achievements.map((a) => (
-            <li>
-              <strong>{a.title}</strong> ({a.badge}, {a.date_label} · {a.location}): {a.description}
-            </li>
           ))}
-        </ul>
-      </section>
+        </section>
 
-      <section>
-        <h2>Technical Skills</h2>
-        <div class="skills-grid">
-          {skills.map((s) => (
+        <section>
+          <h2>Selected AI, Research &amp; Software Projects</h2>
+          {topProjects.map((p) => (
+            <div class="entry">
+              <div class="entry-top">
+                <span class="entry-title">
+                  {p.title} <span class="pill">{p.status}</span>
+                </span>
+                <span class="entry-date">
+                  {p.huggingface_url ? (
+                    <a class="link" href={p.huggingface_url}>Hugging Face</a>
+                  ) : p.github_url ? (
+                    <a class="link" href={p.github_url}>{p.github_url.replace(/^https?:\/\//, '')}</a>
+                  ) : p.live_url ? (
+                    <a class="link" href={p.live_url}>{p.live_url.replace(/^https?:\/\//, '')}</a>
+                  ) : (
+                    p.category.split('·')[0].trim()
+                  )}
+                </span>
+              </div>
+              <ul>
+                <li>
+                  {clipWords(p.summary, 250)}
+                  {p.technologies.length > 0 && ` (${p.technologies.slice(0, 6).join(', ')})`}
+                </li>
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="two-col">
+          <div>
+            <h2>Academic Publication</h2>
+            {topPublications.map((pub) => (
+              <div class="entry">
+                <div class="entry-title" style="font-size: 8.2pt;">
+                  &ldquo;{pub.title}&rdquo;
+                </div>
+                <div class="entry-sub" style="margin-top: 2pt;">
+                  <strong>{pub.venue}</strong> &middot; {pub.status} {pub.published_date}
+                </div>
+                <p class="summary" style="font-size: 7.85pt; margin-top: 2.5pt;">
+                  {clipWords(pub.abstract, 320)}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <h2>Honors, Conferences &amp; Programs</h2>
+            <ul>
+              {topAchievements.map((a) => (
+                <li>
+                  <strong>{a.title} ({a.badge} &middot; {a.date_label}):</strong>{' '}
+                  {clipWords(a.description, 185)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section>
+          <h2>Technical Skills &amp; Research Interests</h2>
+          <div class="skills-list">
+            {skillGroupsCompact.map((g) =>
+              g.items.length > 0 ? (
+                <div class="skill-row">
+                  <strong>{g.label}:</strong> {g.items.join(', ')}
+                </div>
+              ) : null
+            )}
             <div class="skill-row">
-              <strong>{s.category}</strong>
-              <span>{s.skills.join(', ')}</span>
+              <strong>Research Interests:</strong>{' '}
+              {research_interests.map((r) => r.title).join(', ')}
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2>Research Interests</h2>
-        <div class="tags">
-          {research_interests.map((r) => <span class="tag">{r.title}</span>)}
-        </div>
-      </section>
-
-      <section>
-        <h2>Entrepreneurship &amp; Community Impact</h2>
-        <p class="item-desc">
-          <strong>{venture.name}</strong> ({venture.role}, Founded {venture.founded} — &ldquo;{venture.slogan}&rdquo;): {venture.summary}
-        </p>
-        <ul>
-          {venture.community_impact.map((c) => <li>{c}</li>)}
-        </ul>
-      </section>
-    </main>
+          </div>
+        </section>
+      </main>
+    </div>
   </body>
 </html>

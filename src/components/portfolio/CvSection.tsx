@@ -37,10 +37,10 @@ export const CvSection: React.FC<CvSectionProps> = ({
   publications,
   achievements,
 }) => {
-  const isPdfLink = Boolean(profile.cv_url && /\.pdf(\?|$)/i.test(profile.cv_url));
-  const uploadedFileName = profile.cv_url
-    ? profile.cv_url.split('/').pop()?.split('?')[0] || 'Uploaded_CV'
-    : null;
+  const effectiveCvUrl = profile.cv_url || '/Ayuob_Adan_Abdi_CV.pdf';
+  const isPdfLink = /\.pdf(\?|$)/i.test(effectiveCvUrl);
+  const uploadedFileName =
+    effectiveCvUrl.split('/').pop()?.split('?')[0] || 'Ayuob_Adan_Abdi_CV.pdf';
 
   return (
     <section id="cv" className="theme-section py-24 sm:py-28 relative border-b theme-border">
@@ -67,46 +67,23 @@ export const CvSection: React.FC<CvSectionProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {profile.cv_url ? (
-              <>
-                <a
-                  href={profile.cv_url}
-                  download
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-brand"
-                >
-                  <FileDown className="w-4 h-4" />
-                  Download My CV
-                </a>
-                <a
-                  href="/api/cv/download?format=doc"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
-                >
-                  <RefreshCw className="w-4 h-4 text-[#6027ff]" />
-                  Live Auto-Updated CV (.doc)
-                </a>
-              </>
-            ) : (
-              <>
-                <a
-                  href="/api/cv/download?format=doc"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-brand"
-                >
-                  <FileDown className="w-4 h-4" />
-                  Download CV Document (.doc)
-                </a>
-                <a
-                  href="/cv"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
-                >
-                  Open Full CV Sheet
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </>
-            )}
+            <a
+              href={effectiveCvUrl}
+              download
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-brand"
+            >
+              <FileDown className="w-4 h-4" />
+              Download 1-Page CV (PDF)
+            </a>
+            <a
+              href="/api/cv/download?format=doc"
+              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
+            >
+              <RefreshCw className="w-4 h-4 text-[#6027ff]" />
+              Live 1-Page Word CV (.doc)
+            </a>
           </div>
         </motion.div>
 
@@ -231,15 +208,15 @@ export const CvSection: React.FC<CvSectionProps> = ({
                 </span>
               </div>
               <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#6027ff] text-[#eef0f4] shrink-0">
-                {profile.cv_url ? 'ORIGINAL CV + LIVE DOC' : 'LIVE DOCUMENT'}
+                1-PAGE PDF CV
               </span>
             </div>
 
-            {isPdfLink && profile.cv_url ? (
-              <div className="h-[380px] w-full bg-[#0d0720]">
+            {isPdfLink ? (
+              <div className="h-[420px] w-full bg-[#0d0720]">
                 <iframe
-                  src={`${profile.cv_url}#toolbar=0&navpanes=0`}
-                  title={`${profile.full_name} Curriculum Vitae`}
+                  src={`${effectiveCvUrl}#toolbar=0&navpanes=0&view=FitH`}
+                  title={`${profile.full_name} 1-Page Curriculum Vitae`}
                   className="w-full h-full border-0"
                 />
               </div>
@@ -250,13 +227,10 @@ export const CvSection: React.FC<CvSectionProps> = ({
                 </div>
                 <div className="space-y-2 max-w-xs">
                   <h3 className="text-lg font-display font-bold text-[#eef0f4]">
-                    {profile.cv_url
-                      ? 'Official Uploaded CV & Auto-Synced Doc'
-                      : 'Live Auto-Updated Curriculum Vitae'}
+                    Official 1-Page Curriculum Vitae
                   </h3>
                   <p className="text-xs text-[#eef0f4]/70 leading-relaxed">
-                    Every project, publication, skill, and role in this portfolio automatically syncs
-                    into the downloadable Word CV document (.doc) and clean A4 CV page.
+                    Download the strict 1-page CV or open the live auto-synced A4 executive resume.
                   </p>
                 </div>
               </div>
@@ -264,30 +238,24 @@ export const CvSection: React.FC<CvSectionProps> = ({
 
             {/* Document Download Actions Bar */}
             <div className="p-5 border-t border-[#eef0f4]/10 bg-[#070312] space-y-2.5">
-              {profile.cv_url && (
-                <a
-                  href={profile.cv_url}
-                  download
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
-                >
-                  <FileDown className="w-4 h-4" />
-                  Download Uploaded Original CV
-                </a>
-              )}
+              <a
+                href={effectiveCvUrl}
+                download
+                target="_blank"
+                rel="noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
+              >
+                <FileDown className="w-4 h-4" />
+                Download 1-Page CV (PDF)
+              </a>
 
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href="/api/cv/download?format=doc"
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                    profile.cv_url
-                      ? 'bg-white/10 border border-white/15 text-[#eef0f4] hover:bg-white/20'
-                      : 'btn-brand'
-                  }`}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#eef0f4] hover:bg-white/20 transition-colors"
                 >
                   <FileDown className="w-3.5 h-3.5" />
-                  Word CV (.doc)
+                  1-Page Word (.doc)
                 </a>
 
                 <a
@@ -297,7 +265,7 @@ export const CvSection: React.FC<CvSectionProps> = ({
                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#eef0f4] text-[#000000] hover:bg-white transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#6027ff]" />
-                  Open A4 Sheet
+                  Open 1-Page A4
                 </a>
               </div>
 

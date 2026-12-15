@@ -8,6 +8,19 @@ function esc(value: string | number | undefined | null): string {
     .replace(/"/g, '&quot;');
 }
 
+function clip(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > maxLen * 0.55 ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[,;:\-–—.]+$/, '').trim()}...`;
+}
+
+/**
+ * Generates a strict 1-Page Executive A4 Microsoft Word (.doc) Curriculum Vitae
+ * auto-synced live with the portfolio database.
+ */
 export function buildLiveCvWordHtml(data: PortfolioPayload): string {
   const {
     profile,
@@ -18,119 +31,93 @@ export function buildLiveCvWordHtml(data: PortfolioPayload): string {
     achievements,
     skills,
     research_interests,
-    venture,
   } = data;
 
+  const softwareAndAiProjects = projects.filter((p) => !/published research/i.test(p.status));
+  const featuredProjects = softwareAndAiProjects.filter((p) => p.featured);
+  const topProjects = (
+    featuredProjects.length > 0 ? featuredProjects : softwareAndAiProjects
+  ).slice(0, 4);
+
+  const topExperiences = experiences.slice(0, 3);
+  const topAchievements = achievements.slice(0, 3);
+  const topPub = publications[0];
+
   const links = [
-    profile.personal_email ? `Email: ${esc(profile.personal_email)}` : '',
-    profile.company_email ? `JSOM TECH: ${esc(profile.company_email)}` : '',
-    profile.github_url ? `GitHub: ${esc(profile.github_url.replace(/^https?:\/\//, ''))}` : '',
-    profile.huggingface_url
-      ? `Hugging Face: ${esc(profile.huggingface_url.replace(/^https?:\/\//, ''))}`
-      : '',
-    profile.company_url ? `Web: ${esc(profile.company_url.replace(/^https?:\/\//, ''))}` : '',
-    profile.linkedin_url
-      ? `LinkedIn: ${esc(profile.linkedin_url.replace(/^https?:\/\//, ''))}`
-      : '',
+    profile.personal_email ? esc(profile.personal_email) : '',
+    profile.github_url ? esc(profile.github_url.replace(/^https?:\/\//, '')) : '',
+    profile.huggingface_url ? esc(profile.huggingface_url.replace(/^https?:\/\//, '')) : '',
+    profile.company_url ? esc(profile.company_url.replace(/^https?:\/\//, '')) : '',
+    profile.company_email ? esc(profile.company_email) : '',
   ].filter(Boolean);
 
   const eduHtml = education
+    .slice(0, 2)
     .map(
       (e) => `
       <div class="entry">
-        <div class="entry-head">
-          <strong>${esc(e.institution)}</strong>
-          <span class="meta">${esc(e.period)}</span>
-        </div>
-        <div class="sub">${esc(e.degree)}${e.faculty ? ` &mdash; ${esc(e.faculty)}` : ''} (${esc(e.location)})</div>
-        ${e.coursework.length ? `<div class="detail"><b>Coursework:</b> ${esc(e.coursework.join(', '))}</div>` : ''}
-        ${e.learning_interests.length ? `<div class="detail"><b>Focus Areas:</b> ${esc(e.learning_interests.join(', '))}</div>` : ''}
-      </div>`
-    )
-    .join('');
-
-  const expHtml = experiences
-    .map(
-      (ex) => `
-      <div class="entry">
-        <div class="entry-head">
-          <strong>${esc(ex.role)} &mdash; ${esc(ex.organization)}</strong>
-          <span class="meta">${esc(ex.period)} | ${esc(ex.location)}</span>
-        </div>
-        <div class="detail">${esc(ex.description)}</div>
+        <div class="row"><strong>${esc(e.institution)}</strong> &mdash; ${esc(e.degree)} <span class="meta">(${esc(e.period)})</span></div>
         ${
-          ex.highlights.length
-            ? `<ul>${ex.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>`
+          e.faculty || e.coursework.length
+            ? `<div class="sub">${esc(e.faculty || '')}${e.faculty && e.coursework.length ? ' &middot; ' : ''}${
+                e.coursework.length ? `<b>Coursework:</b> ${esc(e.coursework.join(', '))}` : ''
+              }</div>`
             : ''
         }
       </div>`
     )
     .join('');
 
-  const projHtml = projects
+  const expHtml = topExperiences
     .map(
-      (p) => `
+      (ex, idx) => `
       <div class="entry">
-        <div class="entry-head">
-          <strong>${esc(p.title)}</strong>
-          <span class="meta">${esc(p.status)} | ${esc(p.category)}</span>
-        </div>
-        <div class="detail">${esc(p.summary)}</div>
-        ${p.impact ? `<div class="detail"><b>Impact:</b> ${esc(p.impact)}</div>` : ''}
-        ${p.technologies.length ? `<div class="detail"><b>Technologies:</b> ${esc(p.technologies.join(', '))}</div>` : ''}
-        ${
-          [p.github_url, p.huggingface_url, p.dataset_url, p.live_url].filter(Boolean).length
-            ? `<div class="detail"><b>Links:</b> ${[
-                p.github_url,
-                p.huggingface_url,
-                p.dataset_url,
-                p.live_url,
-              ]
-                .filter(Boolean)
-                .map((u) => esc(u))
-                .join(' | ')}</div>`
-            : ''
-        }
+        <div class="row"><strong>${esc(ex.role)} &mdash; ${esc(ex.organization)}</strong> <span class="meta">(${esc(ex.period)} &middot; ${esc(ex.location)})</span></div>
+        <ul>
+          <li>${esc(clip(ex.description, 195))}</li>
+          ${idx === 0 && ex.highlights[0] ? `<li>${esc(clip(ex.highlights[0], 160))}</li>` : ''}
+        </ul>
       </div>`
     )
     .join('');
 
-  const pubHtml = publications
-    .map(
-      (pub) => `
+  const projHtml = topProjects
+    .map((p) => {
+      const link = p.huggingface_url || p.github_url || p.live_url || '';
+      return `
       <div class="entry">
-        <div class="entry-head">
-          <strong>${esc(pub.title)}</strong>
-          <span class="meta">${esc(pub.status)} &middot; ${esc(pub.published_date)}</span>
-        </div>
-        <div class="sub">${esc(pub.venue)} &mdash; Authors: ${esc(pub.authors)}${pub.doi ? ` | DOI: ${esc(pub.doi)}` : ''}</div>
-        <div class="detail">${esc(pub.abstract)}</div>
-      </div>`
-    )
+        <div class="row"><strong>${esc(p.title)}</strong> <span class="pill">${esc(p.status)}</span>${
+          link ? ` <span class="meta">&middot; ${esc(link.replace(/^https?:\/\//, ''))}</span>` : ''
+        }</div>
+        <ul>
+          <li>${esc(clip(p.summary, 240))}${p.technologies.length ? ` (${esc(p.technologies.slice(0, 6).join(', '))})` : ''}</li>
+        </ul>
+      </div>`;
+    })
     .join('');
 
-  const achHtml = achievements
-    .map(
-      (a) => `
-      <li>
-        <strong>${esc(a.title)}</strong> (${esc(a.badge)}, ${esc(a.date_label)} &mdash; ${esc(a.location)}):
-        ${esc(a.description)}${a.note ? ` [${esc(a.note)}]` : ''}
-      </li>`
-    )
-    .join('');
+  const progWebSkills: string[] = [];
+  const aiNlpSkills: string[] = [];
+  const cloudDesignSkills: string[] = [];
 
-  const skillsHtml = skills
-    .map(
-      (s) => `
-      <tr>
-        <td class="skill-cat"><strong>${esc(s.category)}</strong></td>
-        <td class="skill-val">${esc(s.skills.join(', '))}</td>
-      </tr>`
-    )
-    .join('');
+  for (const s of skills) {
+    const cat = s.category.toLowerCase();
+    if (/program|front|back|web|software/.test(cat)) {
+      progWebSkills.push(...s.skills);
+    } else if (/\bai\b|\bml\b|\bnlp\b|machine|deep learning|speech|tool|data science|analytics/.test(cat)) {
+      aiNlpSkills.push(...s.skills);
+    } else {
+      cloudDesignSkills.push(...s.skills);
+    }
+  }
 
-  const researchHtml = research_interests
-    .map((r) => `<li><strong>${esc(r.title)}</strong> (${esc(r.domain)}): ${esc(r.description)}</li>`)
+  const skillRows = [
+    { label: 'Programming & Web', items: [...new Set(progWebSkills)] },
+    { label: 'AI / ML, NLP & Data', items: [...new Set(aiNlpSkills)] },
+    { label: 'Databases, Cloud & Design', items: [...new Set(cloudDesignSkills)] },
+  ]
+    .filter((g) => g.items.length > 0)
+    .map((g) => `<div class="skill-line"><strong>${esc(g.label)}:</strong> ${esc(g.items.join(', '))}</div>`)
     .join('');
 
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -138,114 +125,77 @@ xmlns:w="urn:schemas-microsoft-com:office:word"
 xmlns="http://www.w3.org/TR/REC-html40">
 <head>
   <meta charset="utf-8" />
-  <title>${esc(profile.full_name)} — Curriculum Vitae</title>
+  <title>${esc(profile.full_name)} — 1-Page Curriculum Vitae</title>
   <style>
-    @page { size: A4; margin: 1.6cm 1.8cm; }
+    @page { size: A4 portrait; margin: 1.0cm 1.2cm; }
     body {
       font-family: Calibri, "Segoe UI", Arial, sans-serif;
-      color: #130c2d;
-      font-size: 10.5pt;
-      line-height: 1.45;
+      color: #161326;
+      font-size: 8.6pt;
+      line-height: 1.32;
+      margin: 0;
     }
     .header {
-      border-bottom: 2.5pt solid #6027ff;
-      padding-bottom: 10pt;
-      margin-bottom: 14pt;
+      border-top: 3pt solid #6027ff;
+      border-bottom: 1.2pt solid #130c2d;
+      padding: 6pt 0 5pt 0;
+      margin-bottom: 7pt;
     }
     h1 {
-      font-size: 22pt;
-      margin: 0 0 3pt 0;
-      color: #000000;
-      letter-spacing: -0.3pt;
+      font-size: 18pt;
+      margin: 0;
+      color: #0b071a;
+      text-transform: uppercase;
+      letter-spacing: -0.2pt;
     }
-    .headline {
-      font-size: 11pt;
+    .role {
+      font-size: 9pt;
       font-weight: 600;
-      color: #6027ff;
-      margin: 0 0 5pt 0;
+      color: #2f2852;
+      margin: 2pt 0 3pt 0;
     }
     .contact {
-      font-size: 9pt;
-      color: #3f3b56;
+      font-size: 8pt;
+      color: #3f3a59;
     }
     h2 {
-      font-size: 11.5pt;
+      font-size: 8.8pt;
       text-transform: uppercase;
-      letter-spacing: 0.8pt;
+      letter-spacing: 0.7pt;
       color: #6027ff;
-      border-bottom: 1pt solid #d8d4eb;
-      padding-bottom: 3pt;
-      margin: 14pt 0 7pt 0;
+      border-bottom: 0.75pt solid #ddd8f2;
+      padding-bottom: 1.5pt;
+      margin: 7pt 0 4pt 0;
     }
-    .entry {
-      margin-bottom: 8pt;
+    .entry { margin-bottom: 4pt; }
+    .row { font-size: 8.6pt; color: #0b071a; }
+    .meta { color: #5b547a; font-size: 8pt; }
+    .sub { font-size: 8pt; color: #463f66; margin-top: 1pt; }
+    .pill {
+      font-size: 7pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6027ff;
+      background: #f1ecff;
+      padding: 0.5pt 3.5pt;
     }
-    .entry-head {
-      font-size: 10.5pt;
-      color: #000000;
-    }
-    .meta {
-      color: #5b5675;
-      font-size: 9pt;
-      margin-left: 6pt;
-    }
-    .sub {
-      font-size: 9.5pt;
-      color: #3f3b56;
-      font-style: italic;
-      margin-top: 1pt;
-    }
-    .detail {
-      font-size: 9.8pt;
-      margin-top: 2pt;
-      color: #1f1b38;
-    }
-    ul {
-      margin: 3pt 0 6pt 16pt;
-      padding: 0;
-    }
-    li {
-      margin-bottom: 2.5pt;
-      font-size: 9.8pt;
-    }
-    table.skills {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 4pt;
-    }
-    table.skills td {
-      padding: 4pt 6pt;
-      border-bottom: 0.5pt solid #e5e3f0;
-      vertical-align: top;
-      font-size: 9.6pt;
-    }
-    td.skill-cat {
-      width: 28%;
-      color: #130c2d;
-    }
-    .footer-note {
-      margin-top: 16pt;
-      padding-top: 8pt;
-      border-top: 0.5pt solid #d8d4eb;
-      font-size: 8.5pt;
-      color: #6b6782;
-    }
+    ul { margin: 1.5pt 0 2pt 13pt; padding: 0; }
+    li { font-size: 8.1pt; margin-bottom: 1.2pt; }
+    table.two-col { width: 100%; border-collapse: collapse; margin-top: 4pt; }
+    table.two-col td { width: 50%; vertical-align: top; padding-right: 8pt; }
+    table.two-col td:last-child { padding-right: 0; padding-left: 8pt; }
+    .skill-line { font-size: 8.1pt; margin-bottom: 1.8pt; }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>${esc(profile.full_name)}</h1>
-    <div class="headline">${esc(profile.headline)}</div>
-    <div class="contact">
-      ${esc(profile.current_location)} (${esc(profile.country)}) &bull;
-      Languages: ${esc(profile.primary_language)} (Native), English (${esc(profile.english_proficiency)})<br/>
-      ${links.join(' &nbsp;|&nbsp; ')}
-    </div>
+    <div class="role">${esc(profile.headline)} &mdash; ${esc(profile.current_location)} (${esc(profile.primary_language)} Native, English ${esc(profile.english_proficiency)})</div>
+    <div class="contact">${links.join(' &nbsp;|&nbsp; ')}</div>
   </div>
 
-  <h2>Professional Summary</h2>
-  <div class="detail">${esc(profile.short_bio)}</div>
-  <div class="detail"><b>Career Vision:</b> ${esc(profile.career_vision)}</div>
+  <h2>Profile Summary</h2>
+  <div class="sub" style="color:#221d3a;font-size:8.3pt;">${esc(clip(profile.short_bio, 420))}</div>
 
   <h2>Education</h2>
   ${eduHtml}
@@ -253,34 +203,46 @@ xmlns="http://www.w3.org/TR/REC-html40">
   <h2>Experience &amp; Leadership</h2>
   ${expHtml}
 
-  <h2>Selected AI, Research &amp; Software Projects (${projects.length})</h2>
+  <h2>Selected AI, Research &amp; Software Projects</h2>
   ${projHtml}
 
-  <h2>Academic Publications</h2>
-  ${pubHtml}
+  <table class="two-col">
+    <tr>
+      <td>
+        <h2>Academic Publication</h2>
+        ${
+          topPub
+            ? `<div class="row"><strong>&ldquo;${esc(topPub.title)}&rdquo;</strong></div>
+               <div class="sub"><b>${esc(topPub.venue)}</b> &middot; ${esc(topPub.status)} ${esc(topPub.published_date)}</div>
+               <div class="sub" style="color:#221d3a;margin-top:2pt;">${esc(clip(topPub.abstract, 300))}</div>`
+            : ''
+        }
+      </td>
+      <td>
+        <h2>Honors &amp; Conferences</h2>
+        <ul>
+          ${topAchievements
+            .map(
+              (a) =>
+                `<li><strong>${esc(a.title)} (${esc(a.badge)}):</strong> ${esc(clip(a.description, 175))}</li>`
+            )
+            .join('')}
+        </ul>
+      </td>
+    </tr>
+  </table>
 
-  <h2>Achievements, Conferences &amp; Recognition</h2>
-  <ul>${achHtml}</ul>
-
-  <h2>Technical Skills Inventory</h2>
-  <table class="skills">${skillsHtml}</table>
-
-  <h2>Research Interests</h2>
-  <ul>${researchHtml}</ul>
-
-  <h2>Entrepreneurship &amp; Community Impact (${esc(venture.name)})</h2>
-  <div class="detail"><b>${esc(venture.name)}</b> (${esc(venture.role)}, Founded ${esc(venture.founded)} &mdash; "${esc(venture.slogan)}"): ${esc(venture.summary)}</div>
-  <ul>${venture.community_impact.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-
-  <div class="footer-note">
-    Auto-generated live Curriculum Vitae for ${esc(profile.full_name)} &bull; Updated ${esc(new Date().toISOString().slice(0, 10))}
-  </div>
+  <h2>Technical Skills &amp; Research Interests</h2>
+  ${skillRows}
+  <div class="skill-line"><strong>Research Interests:</strong> ${esc(research_interests.map((r) => r.title).join(', '))}</div>
 </body>
 </html>`;
 }
 
 export function buildLiveCvCsv(data: PortfolioPayload): string {
-  const rows: string[][] = [['Section', 'Title', 'Organization / Category', 'Status / Period', 'Details', 'Technologies / Links']];
+  const rows: string[][] = [
+    ['Section', 'Title', 'Organization / Category', 'Status / Period', 'Details', 'Technologies / Links'],
+  ];
   const cell = (v: string) => `"${String(v || '').replace(/"/g, '""')}"`;
 
   rows.push([

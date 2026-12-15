@@ -181,14 +181,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
-              href={profile.cv_url || '/api/cv/download?format=doc'}
+              href={profile.cv_url || '/Ayuob_Adan_Abdi_CV.pdf'}
               download
-              target={profile.cv_url ? '_blank' : undefined}
-              rel={profile.cv_url ? 'noreferrer' : undefined}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
             >
               <FileDown className="w-4 h-4 text-[#6027ff]" />
-              Download CV
+              Download 1-Page CV
             </a>
             <a
               href="#research"
