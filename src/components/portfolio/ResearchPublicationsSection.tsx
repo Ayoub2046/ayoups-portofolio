@@ -128,7 +128,7 @@ export const ResearchPublicationsSection: React.FC<ResearchPublicationsSectionPr
                   </a>
                 ) : (
                   <div className="rounded-xl bg-white border border-[#130c2d]/10 px-4 py-3 text-[11px] font-mono text-[#130c2d]/65">
-                    Published in JETIR · Official URL &amp; DOI editable in /admin
+                    Published in JETIR · July 2025 Issue
                   </div>
                 )}
               </div>

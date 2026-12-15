@@ -9,6 +9,7 @@ import { AboutEducationSection } from './AboutEducationSection';
 import { ExperienceAchievementsSection } from './ExperienceAchievementsSection';
 import { VentureCommunitySection } from './VentureCommunitySection';
 import { SkillsSection } from './SkillsSection';
+import { CvSection } from './CvSection';
 import { ContactFooterSection } from './ContactFooterSection';
 
 interface PortfolioAppProps {
@@ -41,6 +42,13 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({ initialData }) => {
         />
         <VentureCommunitySection venture={initialData.venture} />
         <SkillsSection skills={initialData.skills} />
+        <CvSection
+          profile={initialData.profile}
+          education={initialData.education}
+          experiences={initialData.experiences}
+          publications={initialData.publications}
+          achievements={initialData.achievements}
+        />
         <ContactFooterSection profile={initialData.profile} />
       </main>
     </div>

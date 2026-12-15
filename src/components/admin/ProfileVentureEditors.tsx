@@ -13,8 +13,12 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ profile, onSaved, 
   const [uploadingField, setUploadingField] = useState<'avatar_url' | 'cv_url' | null>(null);
 
   React.useEffect(() => {
-    setForm((prev) => ({ ...prev, avatar_url: profile.avatar_url }));
-  }, [profile.avatar_url]);
+    setForm((prev) => ({
+      ...prev,
+      avatar_url: profile.avatar_url,
+      cv_url: profile.cv_url,
+    }));
+  }, [profile.avatar_url, profile.cv_url]);
 
   const handleUpload = async (field: 'avatar_url' | 'cv_url', file: File | undefined) => {
     if (!file) return;

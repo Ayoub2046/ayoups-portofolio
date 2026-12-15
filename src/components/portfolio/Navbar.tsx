@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { ArrowRight, Menu, ShieldCheck, Terminal, X } from 'lucide-react';
+import { ArrowRight, Menu, Terminal, X } from 'lucide-react';
 import type { ProfileData } from '@/types/portfolio';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
@@ -14,7 +14,7 @@ const NAV_LINKS = [
   { href: '#research', label: 'Research' },
   { href: '#about', label: 'About' },
   { href: '#experience', label: 'Experience' },
-  { href: '#venture', label: 'JSOM TECH' },
+  { href: '#cv', label: 'CV' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -26,7 +26,6 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
   return (
     <header className="fixed top-0 inset-x-0 z-50 theme-nav-bar">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-4">
-        {/* CodeSpot Brand Lockup */}
         <a href="#top" className="flex items-center gap-3 group">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6027ff] text-[#eef0f4] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(96,39,255,0.55)] group-hover:bg-[#713eff] transition-colors">
             <Terminal className="w-4 h-4" />
@@ -41,7 +40,6 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
           </div>
         </a>
 
-        {/* Clean Centered Navigation */}
         <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
           {NAV_LINKS.map((link) => (
             <a
@@ -54,18 +52,9 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
           ))}
         </nav>
 
-        {/* Right Action Controls */}
-        <div className="flex items-center gap-2">
+        {/* Right Controls: Theme Toggle + CTA (Admin button hidden from public nav) */}
+        <div className="flex items-center gap-2.5">
           <ThemeToggle />
-
-          <a
-            href="/admin"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium theme-chip hover:border-[#6027ff] transition-colors"
-            title="Admin Dashboard"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#6027ff]" />
-            <span className="hidden md:inline">Admin</span>
-          </a>
 
           <a
             href="#contact"
@@ -86,13 +75,8 @@ export const Navbar: React.FC<NavbarProps> = ({ profile }) => {
         </div>
       </div>
 
-      {/* Bottom Reading Progress Line */}
-      <motion.div
-        style={{ scaleX }}
-        className="h-[2px] origin-left bg-[#6027ff]"
-      />
+      <motion.div style={{ scaleX }} className="h-[2px] origin-left bg-[#6027ff]" />
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t theme-border theme-section px-4 py-4 space-y-1 shadow-2xl">
           {NAV_LINKS.map((link) => (

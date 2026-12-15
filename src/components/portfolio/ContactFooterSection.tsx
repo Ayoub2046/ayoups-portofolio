@@ -5,12 +5,12 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  FileDown,
   Github,
   Globe,
   Mail,
   Mic,
   Send,
-  ShieldCheck,
   Terminal,
 } from 'lucide-react';
 import type { ProfileData } from '@/types/portfolio';
@@ -364,6 +364,7 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ prof
               <li><a href="#research" className="hover:text-[#eef0f4]">3D Research Lab &amp; Paper</a></li>
               <li><a href="#about" className="hover:text-[#eef0f4]">Biography &amp; Education</a></li>
               <li><a href="#experience" className="hover:text-[#eef0f4]">Experience &amp; Honors</a></li>
+              <li><a href="#cv" className="hover:text-[#eef0f4]">Curriculum Vitae (CV)</a></li>
             </ul>
           </div>
 
@@ -402,17 +403,19 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ prof
 
           <div className="space-y-3">
             <div className="text-xs font-mono uppercase tracking-wider text-[#a78bfa]">
-              Management &amp; Stack
+              Curriculum Vitae &amp; Stack
             </div>
             <p className="text-xs text-[#eef0f4]/60 leading-relaxed">
-              Powered by Astro, React, Three.js, Node.js, Supabase, Bootstrap 5 &amp; Tailwind CSS.
+              Built with Astro, React, Three.js, Node.js, Supabase, Bootstrap 5 &amp; Tailwind CSS.
             </p>
             <a
-              href="/admin"
+              href={profile.cv_url || '#cv'}
+              target={profile.cv_url ? '_blank' : undefined}
+              rel={profile.cv_url ? 'noreferrer' : undefined}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-[#130c2d] border border-[#6027ff]/45 text-[#eef0f4] hover:bg-[#6027ff] transition-colors"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Open Admin Dashboard
+              <FileDown className="w-3.5 h-3.5" />
+              {profile.cv_url ? 'Download Full CV (PDF)' : 'View CV Section'}
             </a>
           </div>
         </div>

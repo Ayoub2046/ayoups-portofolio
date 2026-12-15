@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import type { ContactMessage, PortfolioPayload } from '@/types/portfolio';
 import { ProfileEditor, VentureEditor } from './ProfileVentureEditors';
 import { PhotoUploadStudio } from './PhotoUploadStudio';
+import { CvUploadStudio } from './CvUploadStudio';
 import {
   AchievementsManager,
   EducationManager,
@@ -17,6 +18,7 @@ import { useThemeMode } from '@/components/ui/ThemeToggle';
 type TabKey =
   | 'overview'
   | 'profile'
+  | 'cv'
   | 'projects'
   | 'experience'
   | 'education'
@@ -38,6 +40,7 @@ interface AdminDashboardProps {
 const SIDEBAR_ITEMS: Array<{ key: TabKey; label: string; icon: string }> = [
   { key: 'overview', label: 'Overview & Photo', icon: 'bi-speedometer2' },
   { key: 'profile', label: 'Profile & Bio', icon: 'bi-person-badge' },
+  { key: 'cv', label: 'CV / Resume', icon: 'bi-file-earmark-pdf' },
   { key: 'projects', label: 'Projects & AI', icon: 'bi-kanban' },
   { key: 'publications', label: 'Publications', icon: 'bi-journal-richtext' },
   { key: 'research', label: 'Research Interests', icon: 'bi-cpu' },
@@ -343,8 +346,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="d-grid gap-2">
                       <button
                         type="button"
-                        onClick={() => setActiveTab('projects')}
+                        onClick={() => setActiveTab('cv')}
                         className="btn btn-outline-info text-start"
+                      >
+                        <i className="bi bi-file-earmark-pdf me-2" /> Upload or Update My CV / Resume PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('projects')}
+                        className="btn btn-outline-light text-start"
                       >
                         <i className="bi bi-plus-circle me-2" /> Add or Update AI / Software Projects
                       </button>
@@ -426,6 +436,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 notify={notify}
               />
             </div>
+          )}
+
+          {activeTab === 'cv' && (
+            <CvUploadStudio
+              profile={portfolio.profile}
+              onProfileUpdated={(updated) => setPortfolio((p) => ({ ...p, profile: updated }))}
+              notify={notify}
+            />
           )}
 
           {activeTab === 'projects' && (
