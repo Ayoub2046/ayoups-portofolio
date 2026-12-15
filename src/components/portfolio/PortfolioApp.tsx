@@ -2,9 +2,10 @@ import React from 'react';
 import type { PortfolioPayload } from '@/types/portfolio';
 import { Navbar } from './Navbar';
 import { HeroSection } from './HeroSection';
-import { AboutEducationSection } from './AboutEducationSection';
+import { CapabilitiesSection } from './CapabilitiesSection';
 import { ProjectsSection } from './ProjectsSection';
 import { ResearchPublicationsSection } from './ResearchPublicationsSection';
+import { AboutEducationSection } from './AboutEducationSection';
 import { ExperienceAchievementsSection } from './ExperienceAchievementsSection';
 import { VentureCommunitySection } from './VentureCommunitySection';
 import { SkillsSection } from './SkillsSection';
@@ -24,14 +25,15 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({ initialData }) => {
           projectCount={initialData.projects.length}
           publicationCount={initialData.publications.length}
         />
-        <AboutEducationSection
-          profile={initialData.profile}
-          education={initialData.education}
-        />
+        <CapabilitiesSection />
         <ProjectsSection projects={initialData.projects} />
         <ResearchPublicationsSection
           researchInterests={initialData.research_interests}
           publications={initialData.publications}
+        />
+        <AboutEducationSection
+          profile={initialData.profile}
+          education={initialData.education}
         />
         <ExperienceAchievementsSection
           experiences={initialData.experiences}

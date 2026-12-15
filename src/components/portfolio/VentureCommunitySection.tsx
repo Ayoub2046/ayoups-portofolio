@@ -18,13 +18,11 @@ export const VentureCommunitySection: React.FC<VentureCommunitySectionProps> = (
           transition={{ duration: 0.55 }}
           className="max-w-3xl"
         >
-          <span className="font-mono text-xs uppercase tracking-[0.22em] theme-accent font-semibold">
-            05 — Entrepreneurship &amp; Community Impact
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-chip text-[11px] font-mono uppercase tracking-widest theme-accent font-semibold">
+            Entrepreneurship &amp; Community
           </span>
-          <h2 className="text-3xl sm:text-5xl font-bold theme-ink-1 mt-3">
-            {venture.name} &amp; Empowering{' '}
-            <span className="editorial-serif italic font-normal text-[#6027ff]">Somali</span>{' '}
-            Builders
+          <h2 className="text-3xl sm:text-5xl font-extrabold theme-ink-1 mt-3">
+            {venture.name} &amp; Empowering <span className="cs-gradient-text">Somali</span> Builders
           </h2>
         </motion.div>
 
@@ -49,7 +47,7 @@ export const VentureCommunitySection: React.FC<VentureCommunitySectionProps> = (
               <h3 className="text-4xl sm:text-5xl font-display font-extrabold text-[#eef0f4] tracking-tight">
                 {venture.name}
               </h3>
-              <p className="editorial-serif italic text-2xl sm:text-3xl text-[#a78bfa] mt-2">
+              <p className="text-lg sm:text-xl font-semibold text-[#a78bfa] mt-2">
                 &ldquo;{venture.slogan}&rdquo;
               </p>
               <p className="text-xs font-mono text-[#eef0f4]/55 mt-1.5">Vision: {venture.vision}</p>
@@ -114,7 +112,7 @@ export const VentureCommunitySection: React.FC<VentureCommunitySectionProps> = (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5 }}
-            className="theme-card rounded-3xl p-7 sm:p-9 space-y-6"
+            className="cs-card rounded-2xl p-7 sm:p-9 space-y-6"
           >
             <div className="pb-4 border-b theme-border">
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] theme-accent font-semibold">
@@ -140,7 +138,7 @@ export const VentureCommunitySection: React.FC<VentureCommunitySectionProps> = (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="theme-card rounded-3xl p-7 sm:p-9 space-y-6"
+            className="cs-card rounded-2xl p-7 sm:p-9 space-y-6"
           >
             <div className="pb-4 border-b theme-border">
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] theme-accent font-semibold">

@@ -17,12 +17,11 @@ export const ExperienceAchievementsSection: React.FC<ExperienceAchievementsSecti
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] theme-accent font-semibold">
-              04 — Experience &amp; Leadership
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-chip text-[11px] font-mono uppercase tracking-widest theme-accent font-semibold">
+              Experience &amp; Leadership
             </span>
-            <h2 className="text-3xl sm:text-5xl font-bold theme-ink-1">
-              Leadership, Teaching &amp;{' '}
-              <span className="editorial-serif italic font-normal text-[#6027ff]">Ventures</span>
+            <h2 className="text-3xl sm:text-5xl font-extrabold theme-ink-1">
+              Leadership, Teaching &amp; <span className="cs-gradient-text">Ventures</span>
             </h2>
             <p className="text-sm sm:text-base theme-ink-2 leading-relaxed">
               Founding technology ventures, instructing ICT learners in Baidoa, representing IT
@@ -38,7 +37,7 @@ export const ExperienceAchievementsSection: React.FC<ExperienceAchievementsSecti
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, delay: idx * 0.06 }}
-                className="theme-card rounded-3xl p-7 sm:p-8 space-y-5"
+                className="cs-card rounded-2xl p-7 sm:p-8 space-y-5"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
@@ -68,7 +67,7 @@ export const ExperienceAchievementsSection: React.FC<ExperienceAchievementsSecti
                   </div>
 
                   {exp.slogan && (
-                    <span className="editorial-serif italic text-sm text-[#eef0f4] bg-[#6027ff] rounded-xl px-3.5 py-1.5 self-start shrink-0">
+                    <span className="text-xs font-semibold text-[#eef0f4] bg-[#6027ff] rounded-xl px-3.5 py-1.5 self-start shrink-0">
                       &ldquo;{exp.slogan}&rdquo;
                     </span>
                   )}

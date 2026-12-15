@@ -25,12 +25,11 @@ export const ResearchPublicationsSection: React.FC<ResearchPublicationsSectionPr
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end"
         >
           <div className="lg:col-span-7">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#a78bfa]">
-              03 — Scientific Inquiry &amp; Interactive 3D Lab
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono uppercase tracking-widest text-[#a78bfa] font-semibold">
+              Research &amp; 3D AI Lab
             </span>
-            <h2 className="text-3xl sm:text-5xl font-bold text-[#eef0f4] mt-3">
-              Research Interests &amp;{' '}
-              <span className="editorial-serif italic font-normal text-[#a78bfa]">Publications</span>
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#eef0f4] mt-3">
+              Research Interests &amp; <span className="text-[#a78bfa]">Publications</span>
             </h2>
           </div>
           <p className="lg:col-span-5 text-sm sm:text-base text-[#eef0f4]/70 leading-relaxed">
@@ -74,10 +73,7 @@ export const ResearchPublicationsSection: React.FC<ResearchPublicationsSectionPr
                   <span className="text-[#6027ff] font-semibold">{pub.venue}</span>
                 </div>
 
-                <h3
-                  className="text-2xl sm:text-3xl font-semibold text-[#000000] leading-snug"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
+                <h3 className="text-2xl sm:text-3xl font-display font-bold text-[#000000] leading-snug">
                   {pub.title}
                 </h3>
 

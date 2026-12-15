@@ -62,12 +62,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] theme-accent font-semibold">
-              02 — Selected Work &amp; AI Engineering
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-chip text-[11px] font-mono uppercase tracking-widest theme-accent font-semibold">
+              Selected Work
             </span>
-            <h2 className="text-3xl sm:text-5xl font-bold theme-ink-1 mt-3">
-              AI Models, Research &amp;{' '}
-              <span className="editorial-serif italic font-normal text-[#6027ff]">Software</span>
+            <h2 className="text-3xl sm:text-5xl font-extrabold theme-ink-1 mt-3">
+              AI Models, Research &amp; <span className="cs-gradient-text">Software</span>
             </h2>
             <p className="theme-ink-2 mt-3 text-sm sm:text-base leading-relaxed">
               Every project carries an explicit lifecycle indicator—distinguishing deployed models
@@ -117,7 +116,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
                   {flagship.title}
                 </h3>
                 {flagship.subtitle && (
-                  <p className="editorial-serif italic text-xl text-[#a78bfa] mt-1">
+                  <p className="text-sm sm:text-base font-medium text-[#a78bfa] mt-1.5">
                     {flagship.subtitle}
                   </p>
                 )}
@@ -221,7 +220,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
                 viewport={{ once: true, amount: 0.12 }}
                 transition={{ duration: 0.45, delay: (idx % 3) * 0.06 }}
               >
-                <TiltCard3D className="group theme-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+                <TiltCard3D className="group cs-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5">
                   <div className="space-y-4">
                     <ProjectVisualBanner project={project} />
 
@@ -323,7 +322,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               onClick={(e) => e.stopPropagation()}
-              className="theme-spotlight rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-7 sm:p-9 space-y-6"
+              className="cs-window rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-7 sm:p-9 space-y-6"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

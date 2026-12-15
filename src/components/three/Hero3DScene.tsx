@@ -3,6 +3,7 @@ import * as THREE from 'three';
 
 interface Hero3DSceneProps {
   className?: string;
+  forceDark?: boolean;
 }
 
 function createSoftOrbTexture(): THREE.CanvasTexture {
@@ -26,7 +27,10 @@ function createSoftOrbTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ className = '' }) => {
+export const Hero3DScene: React.FC<Hero3DSceneProps> = ({
+  className = '',
+  forceDark = false,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglReady, setWebglReady] = useState(true);
   const impulseRef = useRef(0);
@@ -290,7 +294,8 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ className = '' }) => {
 
     // Sync 3D materials with Light / Dark mode toggle
     const applySceneTheme = () => {
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const isLight =
+        !forceDark && document.documentElement.getAttribute('data-theme') === 'light';
       const blend = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
 
       outerMat.color.setHex(isLight ? 0x130c2d : 0x6027ff);
@@ -491,7 +496,7 @@ export const Hero3DScene: React.FC<Hero3DSceneProps> = ({ className = '' }) => {
   }, []);
 
   return (
-    <div className={`relative w-full h-full min-h-[420px] lg:min-h-[580px] select-none ${className}`}>
+    <div className={`relative w-full h-full min-h-[300px] select-none ${className}`}>
       {webglReady ? (
         <div
           ref={containerRef}

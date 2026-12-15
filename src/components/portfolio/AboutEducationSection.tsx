@@ -38,13 +38,11 @@ export const AboutEducationSection: React.FC<AboutEducationSectionProps> = ({
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end"
         >
           <div className="lg:col-span-7">
-            <span className="font-mono text-xs uppercase tracking-[0.22em] theme-accent font-semibold">
-              01 — Identity &amp; Academic Journey
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-chip text-[11px] font-mono uppercase tracking-widest theme-accent font-semibold">
+              About &amp; Education
             </span>
-            <h2 className="text-3xl sm:text-5xl font-bold theme-ink-1 mt-3">
-              Technologist, Researcher &amp;{' '}
-              <span className="editorial-serif italic font-normal text-[#6027ff]">Builder</span> from
-              Somalia
+            <h2 className="text-3xl sm:text-5xl font-extrabold theme-ink-1 mt-3">
+              Technologist, Researcher &amp; <span className="cs-gradient-text">Builder</span>
             </h2>
           </div>
           <p className="lg:col-span-5 text-sm sm:text-base theme-ink-2 leading-relaxed">
@@ -59,7 +57,7 @@ export const AboutEducationSection: React.FC<AboutEducationSectionProps> = ({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55 }}
-            className="lg:col-span-7 theme-card rounded-3xl p-7 sm:p-10 flex flex-col justify-between gap-8"
+            className="lg:col-span-7 cs-card rounded-2xl p-7 sm:p-10 flex flex-col justify-between gap-8"
           >
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b theme-border">
@@ -99,7 +97,7 @@ export const AboutEducationSection: React.FC<AboutEducationSectionProps> = ({
               <div className="text-[11px] font-mono uppercase tracking-[0.2em] theme-accent font-semibold">
                 Long-Term Vision
               </div>
-              <p className="editorial-serif italic text-xl sm:text-2xl theme-ink-1 leading-relaxed">
+              <p className="text-base sm:text-lg font-medium theme-ink-1 leading-relaxed">
                 &ldquo;{profile.career_vision}&rdquo;
               </p>
             </blockquote>
@@ -157,7 +155,7 @@ export const AboutEducationSection: React.FC<AboutEducationSectionProps> = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: idx * 0.08 }}
-              className="theme-card rounded-3xl p-7 flex flex-col justify-between gap-6"
+              className="cs-card rounded-2xl p-7 flex flex-col justify-between gap-6"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3 text-xs font-mono">

@@ -254,7 +254,7 @@ export const Research3DScene: React.FC = () => {
   const current = MODE_META[mode];
 
   return (
-    <div className="studio-spotlight rounded-3xl overflow-hidden">
+    <div className="cs-window rounded-3xl overflow-hidden">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-6 py-5 border-b border-[#eef0f4]/10 bg-black/40">
         <div>
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
