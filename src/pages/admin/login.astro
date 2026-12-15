@@ -1,0 +1,23 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { AdminLogin } from '@/components/admin/AdminLogin';
+import { getAdminSessionFromRequest, getDemoCredentialsHint } from '@/lib/auth';
+import { isSupabaseConfigured } from '@/lib/supabase';
+
+export const prerender = false;
+
+const existing = getAdminSessionFromRequest(Astro.request);
+if (existing) {
+  return Astro.redirect('/admin');
+}
+
+const supabaseConfigured = isSupabaseConfigured();
+const demoHint = getDemoCredentialsHint();
+---
+
+<AdminLayout
+  title="Admin Sign In — Ayuob Adan Abdi Portfolio"
+  description="Authenticated Admin Dashboard for managing portfolio projects, publications, skills, and contact inquiries."
+>
+  <AdminLogin client:load supabaseConfigured={supabaseConfigured} demoHint={demoHint} />
+</AdminLayout>

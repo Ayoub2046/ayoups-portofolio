@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.vercel/
+
+# Environment variables & secrets (NEVER commit!)
+.env
+.env.*
+!.env.example
+vercel.env
+*.env.local
+*.env.production
+
+# Local runtime fallback storage & local uploaded images
+data/local-portfolio.json
+public/uploads/
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+Thumbs.db

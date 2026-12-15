@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PortfolioApp } from '@/components/portfolio/PortfolioApp';
+import { getFullPortfolio } from '@/lib/portfolio-service';
+
+export const prerender = false;
+
+const portfolio = await getFullPortfolio(false);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: portfolio.profile.full_name,
+  jobTitle: portfolio.profile.profession,
+  description: portfolio.profile.short_bio,
+  email: `mailto:${portfolio.profile.personal_email}`,
+  nationality: portfolio.profile.country,
+  alumniOf: portfolio.profile.university,
+  sameAs: [
+    portfolio.profile.github_url,
+    portfolio.profile.huggingface_url,
+    portfolio.profile.company_url,
+    portfolio.profile.linkedin_url,
+    portfolio.profile.x_url,
+  ].filter(Boolean),
+};
+---
+
+<BaseLayout
+  title={`${portfolio.profile.full_name} — ${portfolio.profile.headline}`}
+  description={portfolio.profile.tagline}
+  personSchema={personSchema}
+>
+  <PortfolioApp client:load initialData={portfolio} />
+</BaseLayout>

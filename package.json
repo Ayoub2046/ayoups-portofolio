@@ -1,0 +1,37 @@
+{
+  "name": "ayuob-adan-abdi-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D Animated Personal Portfolio & Full-Stack Admin Dashboard for Ayuob Adan Abdi — Astro, React, Three.js, Node.js, Supabase, Bootstrap & Tailwind CSS",
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "start": "astro dev --port 4321",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/vercel": "^8.2.11",
+    "@supabase/supabase-js": "^2.49.4",
+    "@tailwindcss/vite": "^4.1.11",
+    "astro": "^5.18.2",
+    "bootstrap": "^5.3.6",
+    "bootstrap-icons": "^1.13.1",
+    "framer-motion": "^12.16.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.11",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.176.0",
+    "typescript": "^5.8.3"
+  }
+}
