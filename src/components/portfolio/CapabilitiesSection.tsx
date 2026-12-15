@@ -74,15 +74,14 @@ export const CapabilitiesSection: React.FC = () => {
           className="max-w-3xl mx-auto text-center space-y-3"
         >
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full theme-chip text-[11px] font-mono uppercase tracking-widest theme-accent font-semibold">
-            Core Disciplines
+            What I Do
           </span>
           <h2 className="text-3xl sm:text-5xl font-extrabold theme-ink-1">
-            Where Software Engineering Meets{' '}
-            <span className="cs-gradient-text">AI Research</span>
+            My Focus Across Code, <span className="cs-gradient-text">AI &amp; Research</span>
           </h2>
           <p className="text-sm sm:text-base theme-ink-2 leading-relaxed">
-            Six interconnected domains spanning neural speech synthesis, full-stack SaaS architecture,
-            academic publication, entrepreneurship, and ICT education in Somalia.
+            Six pillars that define my work as an IT student, developer, researcher, educator, and
+            entrepreneur in Somalia.
           </p>
         </motion.div>
 

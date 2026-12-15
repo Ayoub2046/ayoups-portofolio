@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -20,6 +20,14 @@ interface HeroSectionProps {
   publicationCount: number;
 }
 
+const ANIMATED_ROLES = [
+  'Software Developer',
+  'AI & ML Researcher',
+  'Somali NLP & Speech AI Builder',
+  'Founder of JSOM TECH',
+  'ICT Educator & Innovator',
+];
+
 const MARQUEE_ITEMS = [
   'DEEP LEARNING INDABA 2026 · LAGOS, NIGERIA',
   'INDABAX SOMALIA 2025 WINNER',
@@ -30,44 +38,146 @@ const MARQUEE_ITEMS = [
   'BAIDOA BEDROCK ICT INSTRUCTOR',
 ];
 
+function useTypewriterRoles(roles: string[]) {
+  const [roleIdx, setRoleIdx] = useState(0);
+  const [display, setDisplay] = useState(roles[0]);
+  const [phase, setPhase] = useState<'pausing' | 'deleting' | 'typing'>('pausing');
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const currentRole = roles[roleIdx];
+    let timer: number;
+
+    if (phase === 'pausing') {
+      timer = window.setTimeout(() => setPhase('deleting'), 2100);
+    } else if (phase === 'deleting') {
+      if (display.length > 0) {
+        timer = window.setTimeout(() => {
+          setDisplay(currentRole.slice(0, display.length - 1));
+        }, 32);
+      } else {
+        setRoleIdx((i) => (i + 1) % roles.length);
+        setPhase('typing');
+      }
+    } else {
+      if (display.length < currentRole.length) {
+        timer = window.setTimeout(() => {
+          setDisplay(currentRole.slice(0, display.length + 1));
+        }, 58);
+      } else {
+        setPhase('pausing');
+      }
+    }
+
+    return () => window.clearTimeout(timer);
+  }, [display, phase, roleIdx, roles]);
+
+  return display;
+}
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   profile,
   projectCount,
   publicationCount,
 }) => {
+  const typedRole = useTypewriterRoles(ANIMATED_ROLES);
+  const nameWords = profile.full_name.split(' ');
+
   return (
     <section id="top" className="relative pt-28 sm:pt-36 pb-0 overflow-hidden codespot-hero-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Centered CodeSpot High-Impact Hero Copy */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-4xl mx-auto text-center space-y-6"
-        >
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full theme-chip text-xs font-medium">
+        {/* Centered Personal Portfolio Hero with Kinetic Text Animations */}
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          {/* Availability Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full theme-chip text-xs font-medium"
+          >
             <span className="h-2 w-2 rounded-full bg-[#6027ff] animate-pulse" />
             <span className="theme-ink-1">{profile.availability_badge}</span>
+          </motion.div>
+
+          {/* Animated Personal Portfolio Headline */}
+          <div className="space-y-3">
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="font-mono text-xs sm:text-sm uppercase tracking-[0.26em] theme-accent font-semibold"
+            >
+              Personal Portfolio · {profile.current_location}
+            </motion.p>
+
+            <h1 className="text-4xl sm:text-6xl lg:text-[4.65rem] font-extrabold leading-[1.05] tracking-[-0.04em] theme-ink-1">
+              <motion.span
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.14 }}
+                className="inline-block mr-3 sm:mr-4 font-semibold theme-ink-2"
+              >
+                Hi, I&apos;m
+              </motion.span>
+              {nameWords.map((word, idx) => (
+                <motion.span
+                  key={`${word}-${idx}`}
+                  initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: 0.55,
+                    delay: 0.22 + idx * 0.1,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="inline-block mr-3 sm:mr-4 last:mr-0 cs-gradient-text"
+                >
+                  {word}
+                </motion.span>
+              ))}
+            </h1>
+
+            {/* Animated Typewriter Role Subheadline */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.45 }}
+              className="min-h-[2.4rem] sm:min-h-[3rem] flex items-center justify-center"
+            >
+              <p className="text-xl sm:text-3xl font-display font-bold theme-ink-1 tracking-tight">
+                <span>{typedRole}</span>
+                <span className="typing-cursor" aria-hidden="true" />
+              </p>
+            </motion.div>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-[4.4rem] font-extrabold leading-[1.06] tracking-[-0.035em] theme-ink-1">
-            Building Intelligent{' '}
-            <span className="cs-gradient-text">AI &amp; Software</span>
-            <br className="hidden sm:block" /> Solutions from Somalia
-          </h1>
+          {/* Concise Personal Portfolio Bio */}
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.55 }}
+            className="text-base sm:text-lg theme-ink-2 max-w-2xl mx-auto leading-relaxed"
+          >
+            IT Student at <strong className="theme-ink-1 font-semibold">{profile.university}</strong>{' '}
+            and Founder of <strong className="theme-ink-1 font-semibold">JSOM TECH</strong>.{' '}
+            {profile.tagline}
+          </motion.p>
 
-          <p className="text-base sm:text-lg theme-ink-2 max-w-2xl mx-auto leading-relaxed">
-            I&apos;m <strong className="theme-ink-1 font-semibold">{profile.full_name}</strong> —{' '}
-            {profile.headline}. {profile.tagline}
-          </p>
-
-          {/* Centered CTAs including direct CV action */}
-          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+          {/* Centered CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.65 }}
+            className="flex flex-wrap items-center justify-center gap-3.5 pt-2"
+          >
             <a
               href="#projects"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-semibold btn-brand"
             >
-              Explore Projects
+              View My Projects
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
@@ -87,10 +197,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <Sparkles className="w-4 h-4 text-[#6027ff]" />
               3D Research Lab
             </a>
-          </div>
+          </motion.div>
 
           {/* Verified Links Row */}
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs font-mono theme-ink-3">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.75 }}
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs font-mono theme-ink-3"
+          >
             {profile.github_url && (
               <a
                 href={profile.github_url}
@@ -127,14 +242,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             >
               <Mail className="w-3.5 h-3.5" /> {profile.personal_email}
             </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
-        {/* Clean 2-Panel Visual Showcase: 3D Orbit Sphere + Founder Portrait ONLY */}
+        {/* Clean 2-Panel Visual Showcase: 3D Orbit Sphere + Founder Portrait */}
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="mt-14 sm:mt-16 cs-window rounded-3xl overflow-hidden max-w-5xl mx-auto"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#eef0f4]/10 items-stretch">
@@ -143,7 +258,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <Hero3DScene forceDark className="h-[380px] sm:h-[440px]" />
             </div>
 
-            {/* Right Panel: Founder Portrait Showcase (no Add Photo button exposed publicly) */}
+            {/* Right Panel: Founder Portrait Showcase */}
             <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5 bg-[#0d0720]/85">
               <div className="relative aspect-[4/5] w-full max-w-[300px] mx-auto lg:max-w-none rounded-2xl overflow-hidden bg-[#000000] border border-[#eef0f4]/14">
                 {profile.avatar_url ? (
@@ -168,7 +283,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                 <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#000000] via-[#000000]/80 to-transparent">
                   <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#a78bfa]">
-                    Founder · AI Researcher
+                    Developer · AI Researcher
                   </div>
                   <div className="text-lg font-display font-bold text-[#eef0f4]">
                     {profile.full_name}
@@ -194,7 +309,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </motion.div>
 
-        {/* CodeSpot 4-Column Metrics Bar */}
+        {/* Personal Portfolio Metrics Bar */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pb-16">
           {[
             { value: `${projectCount}+`, label: 'AI, NLP & SaaS Projects' },
