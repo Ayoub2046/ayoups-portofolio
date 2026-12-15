@@ -33,7 +33,7 @@ export const DEFAULT_PORTFOLIO: PortfolioPayload = {
     company_url: 'https://jsomtech.com',
     linkedin_url: '',
     x_url: '',
-    cv_url: '',
+    cv_url: '/Ayuob_Adan_Abdi_CV.pdf',
     avatar_url: '',
     availability_badge: 'Open to AI Research, Collaborations & Tech Ventures',
   },
