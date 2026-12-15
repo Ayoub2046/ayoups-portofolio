@@ -46,6 +46,7 @@ export const PortfolioApp: React.FC<PortfolioAppProps> = ({ initialData }) => {
           profile={initialData.profile}
           education={initialData.education}
           experiences={initialData.experiences}
+          projects={initialData.projects}
           publications={initialData.publications}
           achievements={initialData.achievements}
         />

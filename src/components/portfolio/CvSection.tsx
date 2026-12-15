@@ -6,16 +6,17 @@ import {
   Briefcase,
   ExternalLink,
   FileDown,
+  FileSpreadsheet,
   FileText,
   GraduationCap,
-  Mail,
-  Printer,
+  RefreshCw,
 } from 'lucide-react';
 import type {
   AchievementItem,
   EducationItem,
   ExperienceItem,
   ProfileData,
+  ProjectItem,
   PublicationItem,
 } from '@/types/portfolio';
 
@@ -23,6 +24,7 @@ interface CvSectionProps {
   profile: ProfileData;
   education: EducationItem[];
   experiences: ExperienceItem[];
+  projects: ProjectItem[];
   publications: PublicationItem[];
   achievements: AchievementItem[];
 }
@@ -31,10 +33,14 @@ export const CvSection: React.FC<CvSectionProps> = ({
   profile,
   education,
   experiences,
+  projects,
   publications,
   achievements,
 }) => {
   const isPdfLink = Boolean(profile.cv_url && /\.pdf(\?|$)/i.test(profile.cv_url));
+  const uploadedFileName = profile.cv_url
+    ? profile.cv_url.split('/').pop()?.split('?')[0] || 'Uploaded_CV'
+    : null;
 
   return (
     <section id="cv" className="theme-section py-24 sm:py-28 relative border-b theme-border">
@@ -52,11 +58,11 @@ export const CvSection: React.FC<CvSectionProps> = ({
               Curriculum Vitae
             </span>
             <h2 className="text-3xl sm:text-5xl font-extrabold theme-ink-1 mt-3">
-              Resume &amp; Academic <span className="cs-gradient-text">CV</span>
+              Resume &amp; Live Auto-Updated <span className="cs-gradient-text">CV</span>
             </h2>
             <p className="theme-ink-2 mt-3 text-sm sm:text-base leading-relaxed">
-              A structured summary of education, AI/ML research, software leadership, and honors —
-              ready for academic applications, fellowships, and engineering collaborations.
+              Download my official CV document or grab the live auto-updated Word CV (.doc) that
+              automatically includes every new project, publication, skill, and milestone I publish.
             </p>
           </div>
 
@@ -71,36 +77,33 @@ export const CvSection: React.FC<CvSectionProps> = ({
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-brand"
                 >
                   <FileDown className="w-4 h-4" />
-                  Download CV (PDF)
+                  Download My CV
                 </a>
                 <a
-                  href={profile.cv_url}
-                  target="_blank"
-                  rel="noreferrer"
+                  href="/api/cv/download?format=doc"
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
                 >
-                  Open Full View
-                  <ExternalLink className="w-4 h-4" />
+                  <RefreshCw className="w-4 h-4 text-[#6027ff]" />
+                  Live Auto-Updated CV (.doc)
                 </a>
               </>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-brand cursor-pointer"
-                >
-                  <Printer className="w-4 h-4" />
-                  Print / Save CV as PDF
-                </button>
                 <a
-                  href={`mailto:${profile.personal_email}?subject=${encodeURIComponent(
-                    'CV Request — Ayuob Adan Abdi'
-                  )}`}
+                  href="/api/cv/download?format=doc"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-brand"
+                >
+                  <FileDown className="w-4 h-4" />
+                  Download CV Document (.doc)
+                </a>
+                <a
+                  href="/cv"
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
                 >
-                  <Mail className="w-4 h-4" />
-                  Request PDF Copy
+                  Open Full CV Sheet
+                  <ExternalLink className="w-4 h-4" />
                 </a>
               </>
             )}
@@ -117,7 +120,6 @@ export const CvSection: React.FC<CvSectionProps> = ({
             transition={{ duration: 0.5 }}
             className="lg:col-span-7 cs-card rounded-2xl p-7 sm:p-9 space-y-7"
           >
-            {/* Header Identity */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b theme-border">
               <div>
                 <h3 className="text-2xl font-display font-bold theme-ink-1">{profile.full_name}</h3>
@@ -127,8 +129,8 @@ export const CvSection: React.FC<CvSectionProps> = ({
                   (Native) · English ({profile.english_proficiency})
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-lg bg-[#6027ff]/15 text-[#6027ff] text-xs font-mono font-semibold">
-                CV OVERVIEW
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#6027ff]/15 text-[#6027ff] text-xs font-mono font-semibold">
+                <RefreshCw className="w-3 h-3" /> AUTO-SYNCED
               </span>
             </div>
 
@@ -176,11 +178,11 @@ export const CvSection: React.FC<CvSectionProps> = ({
               </div>
             </div>
 
-            {/* Publications & Recognition */}
+            {/* Publications & Honors */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t theme-border">
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider theme-accent font-semibold">
-                  <BookOpen className="w-4 h-4" /> Publications
+                  <BookOpen className="w-4 h-4" /> Publications &amp; Projects
                 </div>
                 {publications.map((p) => (
                   <div key={p.id} className="text-xs theme-ink-2 leading-relaxed">
@@ -190,6 +192,9 @@ export const CvSection: React.FC<CvSectionProps> = ({
                     </span>
                   </div>
                 ))}
+                <div className="text-xs font-mono theme-accent pt-1">
+                  + {projects.length} live synced AI &amp; software projects included in document
+                </div>
               </div>
 
               <div className="space-y-2.5">
@@ -210,7 +215,7 @@ export const CvSection: React.FC<CvSectionProps> = ({
             </div>
           </motion.div>
 
-          {/* Right: Live PDF Viewer / Document Download Card */}
+          {/* Right: Real Uploaded CV Preview + Auto-Updated Document Downloads */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -219,67 +224,90 @@ export const CvSection: React.FC<CvSectionProps> = ({
             className="lg:col-span-5 cs-window rounded-2xl overflow-hidden flex flex-col"
           >
             <div className="px-5 py-4 border-b border-[#eef0f4]/10 flex items-center justify-between gap-3 bg-[#070312]">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#eef0f4]">
-                <FileText className="w-4 h-4 text-[#a78bfa]" />
-                <span>Ayuob_Adan_Abdi_CV.pdf</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-[#eef0f4] min-w-0">
+                <FileText className="w-4 h-4 text-[#a78bfa] shrink-0" />
+                <span className="truncate">
+                  {uploadedFileName || `${profile.full_name.replace(/\s+/g, '_')}_CV.doc`}
+                </span>
               </div>
-              <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#6027ff] text-[#eef0f4]">
-                {profile.cv_url ? 'PDF AVAILABLE' : 'SUMMARY READY'}
+              <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#6027ff] text-[#eef0f4] shrink-0">
+                {profile.cv_url ? 'ORIGINAL CV + LIVE DOC' : 'LIVE DOCUMENT'}
               </span>
             </div>
 
             {isPdfLink && profile.cv_url ? (
-              <div className="h-[430px] w-full bg-[#0d0720]">
+              <div className="h-[380px] w-full bg-[#0d0720]">
                 <iframe
                   src={`${profile.cv_url}#toolbar=0&navpanes=0`}
-                  title={`${profile.full_name} Curriculum Vitae PDF`}
+                  title={`${profile.full_name} Curriculum Vitae`}
                   className="w-full h-full border-0"
                 />
               </div>
             ) : (
-              <div className="p-8 sm:p-10 flex-1 flex flex-col items-center justify-center text-center space-y-5 min-h-[360px]">
-                <div className="w-20 h-20 rounded-2xl bg-[#6027ff]/20 border border-[#6027ff]/50 flex items-center justify-center text-[#a78bfa] shadow-[0_0_45px_rgba(96,39,255,0.4)]">
+              <div className="p-7 sm:p-8 flex-1 flex flex-col items-center justify-center text-center space-y-5 min-h-[320px]">
+                <div className="w-18 h-18 rounded-2xl bg-[#6027ff]/20 border border-[#6027ff]/50 flex items-center justify-center text-[#a78bfa] shadow-[0_0_45px_rgba(96,39,255,0.4)]">
                   <FileText className="w-9 h-9" />
                 </div>
                 <div className="space-y-2 max-w-xs">
                   <h3 className="text-lg font-display font-bold text-[#eef0f4]">
                     {profile.cv_url
-                      ? 'Official Curriculum Vitae Ready'
-                      : 'Complete Academic & Technical CV'}
+                      ? 'Official Uploaded CV & Auto-Synced Doc'
+                      : 'Live Auto-Updated Curriculum Vitae'}
                   </h3>
-                  <p className="text-xs text-[#eef0f4]/65 leading-relaxed">
-                    {profile.cv_url
-                      ? 'Click below to view or download the latest verified Curriculum Vitae document.'
-                      : 'Print or save a clean copy directly from this portfolio, or email Ayuob for the latest formal PDF.'}
+                  <p className="text-xs text-[#eef0f4]/70 leading-relaxed">
+                    Every project, publication, skill, and role in this portfolio automatically syncs
+                    into the downloadable Word CV document (.doc) and clean A4 CV page.
                   </p>
                 </div>
-
-                {profile.cv_url ? (
-                  <a
-                    href={profile.cv_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold btn-brand"
-                  >
-                    <FileDown className="w-4 h-4" />
-                    Download Full CV
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold btn-brand cursor-pointer"
-                  >
-                    <Printer className="w-4 h-4" />
-                    Save Portfolio CV as PDF
-                  </button>
-                )}
               </div>
             )}
 
-            <div className="px-5 py-3.5 border-t border-[#eef0f4]/10 bg-[#070312] flex items-center justify-between text-[11px] font-mono text-[#eef0f4]/55">
-              <span>{profile.university.split(' ')[0]} · Computer Science</span>
-              <span>{profile.current_location}</span>
+            {/* Document Download Actions Bar */}
+            <div className="p-5 border-t border-[#eef0f4]/10 bg-[#070312] space-y-2.5">
+              {profile.cv_url && (
+                <a
+                  href={profile.cv_url}
+                  download
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
+                >
+                  <FileDown className="w-4 h-4" />
+                  Download Uploaded Original CV
+                </a>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="/api/cv/download?format=doc"
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                    profile.cv_url
+                      ? 'bg-white/10 border border-white/15 text-[#eef0f4] hover:bg-white/20'
+                      : 'btn-brand'
+                  }`}
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  Word CV (.doc)
+                </a>
+
+                <a
+                  href="/cv"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#eef0f4] text-[#000000] hover:bg-white transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#6027ff]" />
+                  Open A4 Sheet
+                </a>
+              </div>
+
+              <a
+                href="/api/cv/download?format=csv"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-mono text-[#a78bfa] hover:text-[#eef0f4] hover:bg-white/5 transition-colors"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                Export Structured CV Data (.csv)
+              </a>
             </div>
           </motion.div>
         </div>

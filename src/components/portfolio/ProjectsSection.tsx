@@ -307,7 +307,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
         </div>
       </div>
 
-      {/* Case Detail Modal */}
+      {/* Case Detail Modal — Crisp High-Contrast Light & Dark Theme Support */}
       <AnimatePresence>
         {selected && (
           <motion.div
@@ -315,114 +315,158 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ projects }) =>
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelected(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="cs-window rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-7 sm:p-9 space-y-6"
+              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#130c2d] text-[#eef0f4] border border-[#6027ff]/50 shadow-[0_32px_90px_-20px_rgba(96,39,255,0.55)]"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-3 text-xs font-mono theme-ink-3 mb-2">
-                    <span>PROJECT #{selected.number_label}</span>
-                    <span>/</span>
-                    <span className="theme-accent font-semibold">{selected.status}</span>
+              {/* Top Gradient Accent Strip */}
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#6027ff] via-[#a78bfa] to-[#6027ff]" />
+
+              <div className="p-6 sm:p-8 space-y-6">
+                {/* Header */}
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+                      <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-[#eef0f4]/80">
+                        PROJECT #{selected.number_label}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6027ff] text-[#eef0f4] font-semibold">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#eef0f4]" />
+                        {selected.status}
+                      </span>
+                    </div>
+
+                    <h3 className="text-2xl sm:text-3xl font-display font-extrabold text-[#eef0f4] leading-tight">
+                      {selected.title}
+                    </h3>
+
+                    <p className="text-sm font-medium text-[#a78bfa]">{selected.category}</p>
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-display font-bold theme-ink-1">
-                    {selected.title}
-                  </h3>
-                  <p className="text-sm theme-accent mt-1">{selected.category}</p>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    className="p-2.5 rounded-xl bg-white/10 border border-white/15 text-[#eef0f4] hover:bg-[#6027ff] hover:border-[#6027ff] transition-colors cursor-pointer shrink-0"
+                    aria-label="Close modal"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  className="p-2 rounded-xl theme-chip cursor-pointer"
-                  aria-label="Close modal"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+                {/* Visual Preview Banner */}
+                <ProjectVisualBanner project={selected} />
 
-              <p className="theme-ink-2 leading-relaxed text-sm sm:text-base">{selected.summary}</p>
+                {/* Summary */}
+                <p className="text-sm sm:text-base text-[#eef0f4]/88 leading-relaxed">
+                  {selected.summary}
+                </p>
 
-              {selected.highlights.length > 0 && (
-                <div className="space-y-2.5 pt-2">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.2em] theme-ink-3">
-                    Key Contributions &amp; Architecture
+                {/* Key Contributions */}
+                {selected.highlights.length > 0 && (
+                  <div className="space-y-3 rounded-2xl bg-[#000000]/45 border border-[#eef0f4]/10 p-5">
+                    <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#a78bfa] font-semibold">
+                      Key Contributions &amp; Architecture
+                    </div>
+                    <ul className="space-y-2.5">
+                      {selected.highlights.map((h) => (
+                        <li
+                          key={h}
+                          className="flex items-start gap-3 text-sm text-[#eef0f4]/88 leading-relaxed"
+                        >
+                          <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#6027ff] shrink-0" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="space-y-2">
-                    {selected.highlights.map((h) => (
-                      <li key={h} className="flex items-start gap-2.5 text-sm theme-ink-2">
-                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#6027ff] shrink-0" />
-                        <span>{h}</span>
-                      </li>
+                )}
+
+                {/* Impact Callout */}
+                {selected.impact && (
+                  <div className="rounded-2xl bg-[#6027ff]/15 border border-[#6027ff]/40 p-5 text-sm text-[#eef0f4] leading-relaxed">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#c4b5fd] font-semibold block mb-1.5">
+                      Real-World Impact
+                    </span>
+                    {selected.impact}
+                  </div>
+                )}
+
+                {/* Technologies */}
+                <div className="space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#eef0f4]/55">
+                    Technologies &amp; Methods
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {selected.technologies.map((t) => (
+                      <span
+                        key={t}
+                        className="text-xs font-mono px-3 py-1 rounded-lg bg-[#000000]/65 border border-[#eef0f4]/15 text-[#eef0f4]"
+                      >
+                        {t}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
-              )}
 
-              {selected.impact && (
-                <div className="rounded-2xl theme-chip p-4 text-sm theme-ink-1">
-                  <span className="font-mono text-xs uppercase tracking-wider theme-accent block mb-1 font-semibold">
-                    Impact
-                  </span>
-                  {selected.impact}
+                {/* Action Links */}
+                <div className="pt-5 border-t border-[#eef0f4]/12 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2.5">
+                    {selected.github_url && (
+                      <a
+                        href={selected.github_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
+                      >
+                        <Github className="w-4 h-4" /> GitHub Repository
+                      </a>
+                    )}
+                    {selected.huggingface_url && (
+                      <a
+                        href={selected.huggingface_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
+                      >
+                        <Mic className="w-4 h-4" /> Hugging Face Model
+                      </a>
+                    )}
+                    {selected.dataset_url && (
+                      <a
+                        href={selected.dataset_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#eef0f4] hover:bg-white/20 transition-colors"
+                      >
+                        <Database className="w-4 h-4 text-[#a78bfa]" /> Open Dataset
+                      </a>
+                    )}
+                    {selected.live_url && (
+                      <a
+                        href={selected.live_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#eef0f4] text-[#000000] hover:bg-white transition-colors"
+                      >
+                        <ExternalLink className="w-4 h-4 text-[#6027ff]" /> Live Deployment
+                      </a>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    className="px-4 py-2 rounded-xl text-xs font-medium text-[#eef0f4]/75 hover:text-[#eef0f4] hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    Close
+                  </button>
                 </div>
-              )}
-
-              <div className="flex flex-wrap gap-2">
-                {selected.technologies.map((t) => (
-                  <span key={t} className="text-xs font-mono px-2.5 py-1 rounded-lg theme-chip">
-                    {t}
-                  </span>
-                ))}
-              </div>
-
-              <div className="pt-5 border-t theme-border flex flex-wrap gap-3">
-                {selected.github_url && (
-                  <a
-                    href={selected.github_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
-                  >
-                    <Github className="w-4 h-4" /> GitHub Repository
-                  </a>
-                )}
-                {selected.huggingface_url && (
-                  <a
-                    href={selected.huggingface_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold btn-brand"
-                  >
-                    <Mic className="w-4 h-4" /> Hugging Face Model
-                  </a>
-                )}
-                {selected.dataset_url && (
-                  <a
-                    href={selected.dataset_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium theme-chip"
-                  >
-                    <Database className="w-4 h-4 text-[#6027ff]" /> Open Dataset
-                  </a>
-                )}
-                {selected.live_url && (
-                  <a
-                    href={selected.live_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium theme-chip"
-                  >
-                    <ExternalLink className="w-4 h-4 text-[#6027ff]" /> Live Deployment
-                  </a>
-                )}
               </div>
             </motion.div>
           </motion.div>

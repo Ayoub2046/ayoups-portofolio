@@ -1,0 +1,386 @@
+---
+import { getFullPortfolio } from '@/lib/portfolio-service';
+
+export const prerender = false;
+
+const portfolio = await getFullPortfolio(false);
+const {
+  profile,
+  education,
+  experiences,
+  projects,
+  publications,
+  achievements,
+  skills,
+  research_interests,
+  venture,
+} = portfolio;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{profile.full_name} — Curriculum Vitae</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #eef0f4;
+        color: #130c2d;
+        font-family: "Inter", system-ui, sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: #130c2d;
+        color: #eef0f4;
+        padding: 12px 20px;
+        border-bottom: 1px solid rgba(96, 39, 255, 0.35);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .toolbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .btn-primary {
+        background: #6027ff;
+        color: #eef0f4;
+      }
+      .btn-light {
+        background: #eef0f4;
+        color: #000000;
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #eef0f4;
+      }
+      .sheet {
+        max-width: 860px;
+        margin: 28px auto 48px;
+        background: #ffffff;
+        padding: 48px 54px;
+        border-radius: 16px;
+        box-shadow: 0 24px 60px -28px rgba(19, 12, 45, 0.25);
+        border: 1px solid rgba(19, 12, 45, 0.08);
+      }
+      .cv-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        border-bottom: 3px solid #6027ff;
+        padding-bottom: 18px;
+        margin-bottom: 22px;
+      }
+      .cv-header h1 {
+        font-family: "Sora", sans-serif;
+        margin: 0 0 4px;
+        font-size: 30px;
+        color: #000000;
+        letter-spacing: -0.03em;
+      }
+      .headline {
+        color: #6027ff;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .contact-line {
+        font-size: 12.5px;
+        color: #4b4664;
+      }
+      .contact-line a {
+        color: #130c2d;
+        text-decoration: none;
+      }
+      .avatar {
+        width: 78px;
+        height: 92px;
+        border-radius: 12px;
+        object-fit: cover;
+        object-position: top;
+        border: 2px solid #6027ff;
+        flex-shrink: 0;
+      }
+      section {
+        margin-top: 20px;
+      }
+      h2 {
+        font-family: "Sora", sans-serif;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #6027ff;
+        border-bottom: 1px solid #e4e1f2;
+        padding-bottom: 5px;
+        margin: 0 0 12px;
+      }
+      .item {
+        margin-bottom: 12px;
+      }
+      .item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .item-title {
+        font-weight: 700;
+        color: #000000;
+        font-size: 14px;
+      }
+      .item-meta {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: #5b5675;
+      }
+      .item-sub {
+        font-size: 12.5px;
+        color: #4a4563;
+        margin-top: 2px;
+      }
+      .item-desc {
+        font-size: 13px;
+        color: #211d38;
+        margin: 4px 0 0;
+      }
+      ul {
+        margin: 5px 0 0 18px;
+        padding: 0;
+      }
+      li {
+        font-size: 12.5px;
+        margin-bottom: 3px;
+      }
+      .skills-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .skill-row {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 12px;
+        font-size: 12.5px;
+        padding: 4px 0;
+        border-bottom: 1px solid #f1eff8;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: #eef0f4;
+        color: #130c2d;
+      }
+      @media (max-width: 640px) {
+        .sheet { padding: 24px 20px; margin: 12px; }
+        .skill-row { grid-template-columns: 1fr; gap: 2px; }
+      }
+      @media print {
+        body { background: #ffffff; }
+        .toolbar { display: none !important; }
+        .sheet {
+          margin: 0;
+          padding: 0;
+          border: none;
+          box-shadow: none;
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div style="font-family: Sora, sans-serif; font-weight: 700; font-size: 14px;">
+        {profile.full_name} — Live Auto-Updated CV
+      </div>
+      <div class="toolbar-actions">
+        {
+          profile.cv_url && (
+            <a href={profile.cv_url} target="_blank" rel="noreferrer" class="btn btn-light">
+              Download Uploaded CV
+            </a>
+          )
+        }
+        <a href="/api/cv/download?format=doc" class="btn btn-primary">
+          Download Word Document (.doc)
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-ghost">
+          Save / Print PDF
+        </button>
+        <a href="/" class="btn btn-ghost">← Back to Portfolio</a>
+      </div>
+    </div>
+
+    <main class="sheet">
+      <header class="cv-header">
+        <div>
+          <h1>{profile.full_name}</h1>
+          <div class="headline">{profile.headline}</div>
+          <div class="contact-line">
+            {profile.current_location} · Born {profile.birth_place} ({profile.birth_year}) ·{' '}
+            {profile.primary_language} (Native), English ({profile.english_proficiency})<br />
+            <a href={`mailto:${profile.personal_email}`}>{profile.personal_email}</a>
+            {' · '}
+            <a href={`mailto:${profile.company_email}`}>{profile.company_email}</a>
+            {profile.github_url && <> · <a href={profile.github_url}>{profile.github_url.replace(/^https?:\/\//, '')}</a></>}
+            {profile.huggingface_url && <> · <a href={profile.huggingface_url}>{profile.huggingface_url.replace(/^https?:\/\//, '')}</a></>}
+            {profile.company_url && <> · <a href={profile.company_url}>{profile.company_url.replace(/^https?:\/\//, '')}</a></>}
+          </div>
+        </div>
+        {profile.avatar_url && <img src={profile.avatar_url} alt={profile.full_name} class="avatar" />}
+      </header>
+
+      <section>
+        <h2>Professional Profile</h2>
+        <p class="item-desc">{profile.short_bio}</p>
+        <p class="item-desc"><strong>Career Vision:</strong> {profile.career_vision}</p>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        {education.map((e) => (
+          <div class="item">
+            <div class="item-row">
+              <span class="item-title">{e.institution}</span>
+              <span class="item-meta">{e.period}</span>
+            </div>
+            <div class="item-sub">
+              {e.degree}{e.faculty ? ` — ${e.faculty}` : ''} ({e.location})
+            </div>
+            {e.coursework.length > 0 && (
+              <p class="item-desc"><strong>Coursework:</strong> {e.coursework.join(', ')}</p>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Experience &amp; Leadership</h2>
+        {experiences.map((ex) => (
+          <div class="item">
+            <div class="item-row">
+              <span class="item-title">{ex.role} — {ex.organization}</span>
+              <span class="item-meta">{ex.period} · {ex.location}</span>
+            </div>
+            <p class="item-desc">{ex.description}</p>
+            {ex.highlights.length > 0 && (
+              <ul>
+                {ex.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Selected AI, Research &amp; Software Projects ({projects.length})</h2>
+        {projects.map((p) => (
+          <div class="item">
+            <div class="item-row">
+              <span class="item-title">{p.title}</span>
+              <span class="item-meta">{p.status} · {p.category}</span>
+            </div>
+            <p class="item-desc">{p.summary}</p>
+            {p.technologies.length > 0 && (
+              <p class="item-sub"><strong>Stack:</strong> {p.technologies.join(', ')}</p>
+            )}
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Academic Publications</h2>
+        {publications.map((pub) => (
+          <div class="item">
+            <div class="item-row">
+              <span class="item-title">{pub.title}</span>
+              <span class="item-meta">{pub.status} · {pub.published_date}</span>
+            </div>
+            <div class="item-sub">
+              {pub.venue} — Authors: {pub.authors}{pub.doi ? ` · DOI: ${pub.doi}` : ''}
+            </div>
+            <p class="item-desc">{pub.abstract}</p>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Achievements, Conferences &amp; Programs</h2>
+        <ul>
+          {achievements.map((a) => (
+            <li>
+              <strong>{a.title}</strong> ({a.badge}, {a.date_label} · {a.location}): {a.description}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2>Technical Skills</h2>
+        <div class="skills-grid">
+          {skills.map((s) => (
+            <div class="skill-row">
+              <strong>{s.category}</strong>
+              <span>{s.skills.join(', ')}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>Research Interests</h2>
+        <div class="tags">
+          {research_interests.map((r) => <span class="tag">{r.title}</span>)}
+        </div>
+      </section>
+
+      <section>
+        <h2>Entrepreneurship &amp; Community Impact</h2>
+        <p class="item-desc">
+          <strong>{venture.name}</strong> ({venture.role}, Founded {venture.founded} — &ldquo;{venture.slogan}&rdquo;): {venture.summary}
+        </p>
+        <ul>
+          {venture.community_impact.map((c) => <li>{c}</li>)}
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

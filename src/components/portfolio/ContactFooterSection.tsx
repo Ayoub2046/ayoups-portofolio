@@ -409,13 +409,14 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({ prof
               Built with Astro, React, Three.js, Node.js, Supabase, Bootstrap 5 &amp; Tailwind CSS.
             </p>
             <a
-              href={profile.cv_url || '#cv'}
+              href={profile.cv_url || '/api/cv/download?format=doc'}
+              download
               target={profile.cv_url ? '_blank' : undefined}
               rel={profile.cv_url ? 'noreferrer' : undefined}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-[#130c2d] border border-[#6027ff]/45 text-[#eef0f4] hover:bg-[#6027ff] transition-colors"
             >
               <FileDown className="w-3.5 h-3.5" />
-              {profile.cv_url ? 'Download Full CV (PDF)' : 'View CV Section'}
+              Download CV Document
             </a>
           </div>
         </div>

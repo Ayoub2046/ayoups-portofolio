@@ -71,13 +71,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <ArrowRight className="w-4 h-4" />
             </a>
             <a
-              href={profile.cv_url || '#cv'}
+              href={profile.cv_url || '/api/cv/download?format=doc'}
+              download
               target={profile.cv_url ? '_blank' : undefined}
               rel={profile.cv_url ? 'noreferrer' : undefined}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold btn-secondary-cs"
             >
               <FileDown className="w-4 h-4 text-[#6027ff]" />
-              {profile.cv_url ? 'Download CV' : 'View CV & Resume'}
+              Download CV
             </a>
             <a
               href="#research"

@@ -440,7 +440,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {activeTab === 'cv' && (
             <CvUploadStudio
-              profile={portfolio.profile}
+              portfolio={portfolio}
               onProfileUpdated={(updated) => setPortfolio((p) => ({ ...p, profile: updated }))}
               notify={notify}
             />
